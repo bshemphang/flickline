@@ -771,7 +771,7 @@ function addGhostHitFx(to, kind) {
   const now = performance.now();
   const color = kind === 'decoy' ? 'rgba(251, 113, 133, ALPHA)' : 'rgba(192, 132, 252, ALPHA)';
   fxRings.push({ x: to.x, y: to.y, startR: 16, endR: 30, color: 'rgba(255, 255, 255, ALPHA)', born: now, life: 65 });
-  fxRings.push({ x: to.x, y: to.y, startR: 10, endR: 44, color, born: now, life: 320 });
+  fxRings.push({ x: to.x, y: to.y, startR: 10, endR: 44, color, born: now, life: 500 });
   for (let i = 0; i < 10; i++) {
     const angle = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.35;
     const dist = 40 + Math.random() * 20;

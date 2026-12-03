@@ -23,7 +23,7 @@ Original name, art, and code. No Riot assets, no Cloud9 logo copy, no network, n
 - **Fair local records:** Classic, Easy, and Blitz leaderboards are isolated (legacy mixed records are migrated); history labels each mode and excludes abandoned/empty zero-point runs from its averages. Skipped initials receive local `G##` guest handles.
 - **Offline QR fallback:** A locally served booth QR encodes a compact plain-text score summary, never a `127.0.0.1` link. A deployed HTTP(S) page can still encode a share-card URL.
 - **GRID data is not present yet:** `data/pro.json` has zero series, games, rounds, and kills; its cadence is a simulation placeholder, not a Cloud9/GRID measurement. The extraction script refuses to overwrite it without series IDs and kill-event cadence. Do not describe the current pulse as GRID-derived or as pro reaction time.
-- **Current automated verification:** `npm test` passes **74 checks**. Browser visual checks, real-human playtests, performance measurements, and a phone QR scan have not yet been completed for this pass.
+- **Current automated verification:** `npm test` passes **75 checks**. Browser visual checks, real-human playtests, performance measurements, and a phone QR scan have not yet been completed for this pass.
 
 ## What's included in v1.0
 
@@ -159,7 +159,7 @@ npm test
 # or: node test/game.test.mjs
 ```
 
-That runs 74 checks with no browser and no network (including a repository-wide IP & policy compliance sweep). All 74 must pass.
+That runs 75 checks with no browser and no network (including a repository-wide IP & policy compliance sweep). All 75 must pass.
 
 To run the mobile touch playtest, with the server up:
 

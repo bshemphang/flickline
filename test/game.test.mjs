@@ -583,6 +583,23 @@ check('ghostHitDelta pays the score jump of each ghost event and nothing for bad
   assert.equal(deltas.reduce((sum, delta) => sum + delta, 0), line.score);
 });
 
+check('ghost reticle dwells on each hit before flicking to the next', () => {
+  const ghost = {
+    events: [
+      { tMs: 1000, nx: 0.2, ny: 0.3, score: 105, kind: 'hit' },
+      { tMs: 2000, nx: 0.8, ny: 0.6, score: 210, kind: 'hit' },
+    ],
+  };
+  assert.equal(ghostStateAt(ghost, 1100).nx, 0.2);
+  assert.equal(ghostStateAt(ghost, 1100).ny, 0.3);
+  assert.equal(ghostStateAt(ghost, 1100).score, 105);
+  const mid = ghostStateAt(ghost, 1500);
+  assert.ok(mid.nx > 0.2 && mid.nx < 0.8);
+  assert.equal(mid.score, 105);
+  const late = ghostStateAt(ghost, 1900);
+  assert.ok(late.nx > 0.75);
+});
+
 check('ghost hits pop visibly: echo burst, floating points, reticle click', () => {
   const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
   const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
