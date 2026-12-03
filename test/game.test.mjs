@@ -1279,4 +1279,35 @@ check('history list has no nested scrollbar of its own', () => {
   assert.ok(css.includes('.history-card .board ol { max-height: none; overflow-y: visible; }'));
 });
 
+check('attract cards never appear while the customize panel is open', () => {
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  assert.ok(source.includes("customizePanel.addEventListener('toggle'"));
+  assert.ok(source.includes("document.body.classList.toggle('customizing', customizePanel.open);"));
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('body.customizing .attract-overlay { display: none; }'));
+});
+
+check('customize panel is roomy, not crowded', () => {
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('width: min(680px, 92vw);'));
+  assert.ok(css.includes('padding: 22px 24px;'));
+  assert.ok(css.includes('gap: 18px;'));
+  assert.ok(css.includes('#cbBtn {'));
+  assert.ok(css.includes('min-height: 48px;'));
+});
+
+check('reticle controls meet the 44px touch target', () => {
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(/button\.ch-pill \{[^}]*min-height: 44px;/.test(css));
+  assert.ok(/button\.ch-pill \{[^}]*padding: 10px 16px;/.test(css));
+  assert.ok(/button\.ch-swatch \{[^}]*width: 28px;/.test(css));
+});
+
+check('mode controls are bigger and the start card has room', () => {
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('width: min(880px, 100%);'));
+  assert.ok(css.includes('padding: 12px 20px; font-size: 15px;'));
+  assert.ok(css.includes('padding: 12px 18px;'));
+});
+
 console.log('passed: ' + passed + ' checks, 0 failed');

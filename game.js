@@ -2447,6 +2447,13 @@ function startRound() {
   }, 100);
 }
 
+const customizePanel = document.getElementById('customizePanel');
+if (customizePanel) {
+  customizePanel.addEventListener('toggle', () => {
+    document.body.classList.toggle('customizing', customizePanel.open);
+  });
+}
+
 arena.addEventListener('pointerdown', (event) => {
   if (!playing) return;
   markPlayerActivity(performance.now(), event);
