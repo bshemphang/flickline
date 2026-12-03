@@ -1380,4 +1380,20 @@ check('late round targets stay hittable for a casual player', () => {
   assert.ok(blitzLate.lifetimeMs >= 900);
 });
 
+check('Enter on the end screen does not hijack a focused button', () => {
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  assert.ok(source.includes("if (event.target && event.target.tagName === 'BUTTON') return;"));
+});
+
+check('changing the rival updates the mode note', () => {
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  const changeBlock = source.slice(source.indexOf("opponentSelect.addEventListener('change'"));
+  assert.ok(changeBlock.includes('syncModeControls();'));
+});
+
+check('walk-away reset bar starts hidden in the markup', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('<div id="resetWrap" class="reset-wrap hidden">'));
+});
+
 console.log('passed: ' + passed + ' checks, 0 failed');

@@ -2554,6 +2554,7 @@ if (opponentSelect) {
     if (playing) return;
     opponentId = ['line', 'casual', 'easy', 'medium', 'pro'].includes(event.target.value) ? event.target.value : 'casual';
     localStorage.setItem(OPPONENT_KEY, opponentId);
+    syncModeControls();
     updatePlayStyleLabel();
     broadcastLiveState({ status: 'attract', mode: currentMode, score: attractScore, combo: attractCombo, timeLeft: modeConfig(currentMode).seconds }, true);
   });
@@ -2746,6 +2747,7 @@ document.addEventListener('keydown', (event) => {
     } else if (/^[a-zA-Z]$/.test(event.key) && !event.ctrlKey && !event.metaKey && !event.altKey) {
       addInitialLetter(event.key.toUpperCase());
     } else if (event.code === 'Enter') {
+      if (event.target && event.target.tagName === 'BUTTON') return;
       event.preventDefault();
       startRound();
     }
