@@ -1002,7 +1002,8 @@ check('static server handles an occupied port without an unhandled startup error
   const source = fs.readFileSync(new URL('../server.mjs', import.meta.url), 'utf8');
   assert.match(source, /server\.on\('error'/);
   assert.match(source, /error\.code === 'EADDRINUSE'/);
-  assert.match(source, /Flickline is already running at/);
+  assert.match(source, /Port busy, trying http/);
+  assert.match(source, /PORT \+= 1;/);
 });
 
 check('crowd prompts distinguish a synthetic pace ghost from the real local leader', () => {
@@ -1223,9 +1224,59 @@ check('attract cards dock to the side on wide screens so they never cover TAP TO
 check('end screen is a two column grid on wide screens so it fits without scrolling', () => {
   const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   assert.ok(css.includes('@media (min-width: 900px)'));
-  assert.ok(css.includes('.screen#endScreen {\n    display: grid;\n    grid-template-columns: 1fr 1fr;'));
+  assert.ok(css.includes('.screen#endScreen:not(.hidden) {\n    display: grid;\n    grid-template-columns: 1fr 1fr;'));
   assert.ok(css.includes('.screen#endScreen .end-header { grid-column: 1 / -1; }'));
   assert.ok(css.includes('align-content: safe center;'));
+});
+
+check('end screen grid never overrides hidden, the game stays playable', () => {
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.screen#endScreen:not(.hidden)'));
+  assert.ok(css.includes('.screen#endScreen.hidden { display: none; }'));
+  assert.equal(css.includes('.screen#endScreen {\n    display: grid;'), false);
+});
+
+check('header text wrapper exists so the single row rule applies', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('<div class="left">'));
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.top .left { display: flex; align-items: baseline;'));
+});
+
+check('score popups sit below the start screen so they never paint over buttons', () => {
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.popup { position: absolute;'));
+  assert.ok(/\.popup \{[^}]*z-index: 4;/.test(css));
+});
+
+check('customize panel is fully opaque', () => {
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('background: #071022;'));
+  assert.equal(css.includes('background: rgba(7, 16, 34, 0.98);'), false);
+});
+
+check('no GRID stub message reaches the player UI', () => {
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  assert.equal(source.includes('no GRID sample supplied'), false);
+  assert.ok(source.includes("'Flickline simulation'"));
+});
+
+check('music resumes synchronously inside the start gesture', () => {
+  const sound = fs.readFileSync(new URL('../src/sound.js', import.meta.url), 'utf8');
+  assert.ok(sound.includes('resume() {'));
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  assert.ok(source.includes('sound.resume();'));
+});
+
+check('local server retries the next port when the first is busy', () => {
+  const server = fs.readFileSync(new URL('../server.mjs', import.meta.url), 'utf8');
+  assert.ok(server.includes('portTries < 10'));
+  assert.ok(server.includes('PORT += 1;'));
+});
+
+check('history list has no nested scrollbar of its own', () => {
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.history-card .board ol { max-height: none; overflow-y: visible; }'));
 });
 
 console.log('passed: ' + passed + ' checks, 0 failed');

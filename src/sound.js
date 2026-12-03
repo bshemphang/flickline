@@ -113,6 +113,10 @@ export function createSound() {
   }
 
   return {
+    resume() {
+      const audio = ensureCtx();
+      if (audio && audio.state === 'suspended') audio.resume();
+    },
     setMuted(value) {
       muted = Boolean(value);
       if (muted && musicTimer) {

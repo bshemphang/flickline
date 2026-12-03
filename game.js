@@ -2086,7 +2086,7 @@ function endRound() {
   const nSeries = PRO_DATA.provenance && PRO_DATA.provenance.n && PRO_DATA.provenance.n.series;
   const isGridTempo = PRO_DATA.sourceStatus === 'grid-extracted' && Number(nSeries) > 0;
   if (benchTempoEl) {
-    const tempoSrc = isGridTempo ? `GRID kill cadence · n=${nSeries} series` : 'Flickline simulation · no GRID sample supplied';
+    const tempoSrc = isGridTempo ? `GRID kill cadence · n=${nSeries} series` : 'Flickline simulation';
     benchTempoEl.textContent = `${isGridTempo ? 'GRID tempo' : 'Synthetic pace'}: matched ${tempo.matchedSeconds}s of ${tempo.totalSeconds}s (${tempo.hitsOnCadence}/${tempo.totalHits} hits on cadence) · ${tempoSrc}`;
   }
   if (benchDetailEl) benchDetailEl.textContent = `${benchmark.detailLine} · ${benchmark.credit}`;
@@ -2260,6 +2260,7 @@ function endRound() {
 
 function startRound() {
   if (playing) return;
+  sound.resume();
   stopAttract();
   // A fast player can hit Play again inside the 8 second auto reset
   // window. Kill that pending reset, or it fires mid round and drops

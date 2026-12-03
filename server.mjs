@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
-const PORT = Number(process.env.PORT) || 8765;
+let PORT = Number(process.env.PORT) || 8765;
 const HOST = '127.0.0.1';
 
 const MIME = {
@@ -41,17 +41,25 @@ const server = http.createServer((req, res) => {
   });
 });
 
+let portTries = 0;
+function startServer() {
+  server.listen(PORT, HOST, () => {
+    console.log('Flickline running at http://' + HOST + ':' + PORT + '/index.html');
+    console.log('Booth mode:          http://' + HOST + ':' + PORT + '/index.html?booth=1');
+    console.log('Second screen board: http://' + HOST + ':' + PORT + '/board.html');
+  });
+}
+
 server.on('error', (error) => {
-  if (error.code === 'EADDRINUSE') {
-    console.log('Flickline is already running at http://' + HOST + ':' + PORT + '/index.html');
+  if (error.code === 'EADDRINUSE' && portTries < 10) {
+    portTries += 1;
+    PORT += 1;
+    console.log('Port busy, trying http://' + HOST + ':' + PORT + '/index.html');
+    startServer();
     return;
   }
   console.error('Flickline could not start: ' + error.message);
   process.exitCode = 1;
 });
 
-server.listen(PORT, HOST, () => {
-  console.log('Flickline running at http://' + HOST + ':' + PORT + '/index.html');
-  console.log('Booth mode:          http://' + HOST + ':' + PORT + '/index.html?booth=1');
-  console.log('Second screen board: http://' + HOST + ':' + PORT + '/board.html');
-});
+startServer();
