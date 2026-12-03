@@ -1,0 +1,71 @@
+{
+  "version": "0.7.0",
+  "startedAt": "2026-12-01T00:13:07.380Z",
+  "errors": [],
+  "checks": {
+    "layout390x844": {
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "bodyScrollWidth": 390,
+      "startBtn": {
+        "w": 161,
+        "h": 53
+      },
+      "arena": {
+        "w": 366,
+        "h": 420
+      },
+      "statsWidth": 366,
+      "touchBody": true
+    },
+    "tapStart": {
+      "startHidden": true,
+      "endHidden": true,
+      "demoTargets": 0,
+      "ghostCursor": false
+    },
+    "touchRound": {
+      "taps": 156,
+      "targetsSeen": 119,
+      "minTargetW": 45,
+      "maxTargetW": 64,
+      "minSpawnW": 48,
+      "score": 18370,
+      "rank": "S",
+      "detail": "119 hits - 76% accuracy - 225 ms average reaction",
+      "flick": "Average flick 214px - Longest flick 372px - Shields used 2",
+      "boardRows": 1
+    },
+    "initialsTapSize": {
+      "A": "44x44",
+      "C": "44x44",
+      "E": "44x44"
+    },
+    "initials": {
+      "saved": "Saved as ACE on the board.",
+      "boardFirst": "1. ACE - 18370 points - Rank S - 76% accuracy - 225 ms - avg flick 214px"
+    },
+    "afterReset": {
+      "startVisible": true,
+      "attractClass": true,
+      "ghostCursor": true
+    },
+    "layout360x740": {
+      "innerWidth": 360,
+      "scrollWidth": 360,
+      "bodyScrollWidth": 360,
+      "startBtn": {
+        "w": 161,
+        "h": 53
+      },
+      "arena": {
+        "w": 336,
+        "h": 420
+      },
+      "statsWidth": 336,
+      "touchBody": true
+    }
+  },
+  "failures": [],
+  "finishedAt": "2026-12-01T00:14:20.759Z"
+}

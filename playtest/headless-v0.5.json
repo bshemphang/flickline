@@ -1,0 +1,176 @@
+{
+  "version": "0.5.0",
+  "startedAt": "2026-11-30T22:36:50.324Z",
+  "rounds": [
+    {
+      "round": 1,
+      "profile": "skilled",
+      "score": 22550,
+      "rank": "S",
+      "detail": "119 hits - 100% accuracy - 66 ms average reaction",
+      "flick": "Average flick 390px - Longest flick 804px - Shields used 0",
+      "best": "New best score on this machine.",
+      "next": "Top rank. Nothing above S.",
+      "phaseAtEnd": "3 of 3",
+      "bannerSeen": "Phase 3: smallest and fastest",
+      "popups": 119,
+      "spawns": 119,
+      "spawnGapOk": "118/118",
+      "actions": 461
+    },
+    {
+      "round": 2,
+      "profile": "skilled",
+      "score": 22400,
+      "rank": "S",
+      "detail": "119 hits - 100% accuracy - 66 ms average reaction",
+      "flick": "Average flick 362px - Longest flick 740px - Shields used 0",
+      "best": "Best on this machine: 22550 points",
+      "next": "Top rank. Nothing above S.",
+      "phaseAtEnd": "3 of 3",
+      "bannerSeen": "Phase 3: smallest and fastest",
+      "popups": 119,
+      "spawns": 119,
+      "spawnGapOk": "118/118",
+      "actions": 475
+    },
+    {
+      "round": 3,
+      "profile": "skilled",
+      "score": 22550,
+      "rank": "S",
+      "detail": "119 hits - 100% accuracy - 67 ms average reaction",
+      "flick": "Average flick 346px - Longest flick 747px - Shields used 0",
+      "best": "Best on this machine: 22550 points",
+      "next": "Top rank. Nothing above S.",
+      "phaseAtEnd": "3 of 3",
+      "bannerSeen": "Phase 3: smallest and fastest",
+      "popups": 119,
+      "spawns": 119,
+      "spawnGapOk": "118/118",
+      "actions": 461
+    },
+    {
+      "round": 4,
+      "profile": "average",
+      "score": 22055,
+      "rank": "S",
+      "detail": "119 hits - 100% accuracy - 155 ms average reaction",
+      "flick": "Average flick 369px - Longest flick 814px - Shields used 0",
+      "best": "Best on this machine: 22550 points",
+      "next": "Top rank. Nothing above S.",
+      "phaseAtEnd": "3 of 3",
+      "bannerSeen": "Phase 3: smallest and fastest",
+      "popups": 119,
+      "spawns": 119,
+      "spawnGapOk": "118/118",
+      "actions": 195
+    },
+    {
+      "round": 5,
+      "profile": "average",
+      "score": 22565,
+      "rank": "S",
+      "detail": "119 hits - 100% accuracy - 149 ms average reaction",
+      "flick": "Average flick 365px - Longest flick 812px - Shields used 0",
+      "best": "New best score on this machine.",
+      "next": "Top rank. Nothing above S.",
+      "phaseAtEnd": "3 of 3",
+      "bannerSeen": "Phase 3: smallest and fastest",
+      "popups": 119,
+      "spawns": 119,
+      "spawnGapOk": "118/118",
+      "actions": 195
+    },
+    {
+      "round": 6,
+      "profile": "average",
+      "score": 22985,
+      "rank": "S",
+      "detail": "119 hits - 100% accuracy - 154 ms average reaction",
+      "flick": "Average flick 380px - Longest flick 782px - Shields used 0",
+      "best": "New best score on this machine.",
+      "next": "Top rank. Nothing above S.",
+      "phaseAtEnd": "3 of 3",
+      "bannerSeen": "Phase 3: smallest and fastest",
+      "popups": 119,
+      "spawns": 119,
+      "spawnGapOk": "118/118",
+      "actions": 196
+    },
+    {
+      "round": 7,
+      "profile": "casual",
+      "score": 14550,
+      "rank": "A",
+      "detail": "84 hits - 99% accuracy - 568 ms average reaction",
+      "flick": "Average flick 368px - Longest flick 751px - Shields used 1",
+      "best": "Best on this machine: 22985 points",
+      "next": "450 points to rank S.",
+      "phaseAtEnd": "3 of 3",
+      "bannerSeen": "Phase 3: smallest and fastest",
+      "popups": 85,
+      "spawns": 119,
+      "spawnGapOk": "118/118",
+      "actions": 107
+    },
+    {
+      "round": 8,
+      "profile": "casual",
+      "score": 14205,
+      "rank": "A",
+      "detail": "85 hits - 100% accuracy - 565 ms average reaction",
+      "flick": "Average flick 369px - Longest flick 755px - Shields used 0",
+      "best": "Best on this machine: 22985 points",
+      "next": "795 points to rank S.",
+      "phaseAtEnd": "3 of 3",
+      "bannerSeen": "Phase 3: smallest and fastest",
+      "popups": 85,
+      "spawns": 119,
+      "spawnGapOk": "118/118",
+      "actions": 107
+    }
+  ],
+  "errors": [
+    "Failed to load resource: the server responded with a status of 404 (File not found)"
+  ],
+  "checks": {
+    "initials": {
+      "saved": "Saved as ACE on the board.",
+      "boardFirst": "1. ACE - 22550 points - Rank S - 100% accuracy - 66 ms - avg flick 390px"
+    },
+    "autoResetRound1": true,
+    "autoResetRound2": true,
+    "autoResetRound3": true,
+    "autoResetRound4": true,
+    "autoResetRound5": true,
+    "autoResetRound6": true,
+    "autoResetRound7": true,
+    "autoResetRound8": true,
+    "boardEntries": 8,
+    "roundLogEntries": 8,
+    "summary": "8 rounds - best 22985 - average 20483 - best accuracy 100%",
+    "csv": "flickline-rounds.csv",
+    "booth": {
+      "clearHidden": true,
+      "soundLabel": "Sound: off",
+      "bodyBooth": true
+    },
+    "boothPlaying": {
+      "phase": "1 of 3",
+      "targets": 2,
+      "soundAfterStart": "Sound: on"
+    },
+    "boardPage": {
+      "best": "No scores yet. Be the first.",
+      "rows": 1,
+      "latest": "No rounds played yet."
+    }
+  },
+  "finishedAt": "2026-11-30T22:46:10.367Z",
+  "corrections": {
+    "boardPage": "First run read board.html in a fresh browser context with empty localStorage, so it showed No scores yet. That was a test artifact, not a game bug. Re-checked Dec 1 in the same context with seeded storage: best 22985, rows ACE 22985 Rank S and YOU 14550 Rank A with 8435 behind leader, latest round line shown.",
+    "favicon404": "The single console error was GET /favicon.ico 404. Fixed with an inline SVG favicon on index.html and board.html. Re-check after the fix: 0 console errors.",
+    "botCeiling": "The bot teleports the mouse to the target centre, so its scores are a mechanics ceiling, not human scores. Human difficulty calibration is the 200 round simulation in the plan, not these bot scores."
+  }
+}

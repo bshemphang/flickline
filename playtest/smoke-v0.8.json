@@ -1,0 +1,52 @@
+{
+  "version": "0.8.0",
+  "startedAt": "2026-12-02T07:08:49.171Z",
+  "errors": [],
+  "checks": {
+    "attract": {
+      "demoTargets": 0,
+      "ghostCursor": true,
+      "attractClass": true,
+      "line": "Demo playing. Score 1075. Tap Start or press Space, or tap anywhere, to play.",
+      "board": 0,
+      "log": 0
+    },
+    "started": {
+      "startHidden": true,
+      "demoTargets": 0,
+      "ghostCursor": false,
+      "realTargets": 2
+    },
+    "desktopSmoke": {
+      "clicks": 13,
+      "hits": 13,
+      "score": "2005",
+      "time": "52",
+      "flick": "429px",
+      "startHidden": true,
+      "endHidden": true
+    },
+    "expiry": {
+      "comboBefore": "13",
+      "scoreBefore": "2005",
+      "comboAfter": "0",
+      "scoreAfter": "2005"
+    },
+    "boardPage": {
+      "title": "Flickline - Live leaderboard",
+      "bodyText": "FLICKLINE - LIVE BOARD\n\nTop 10\n\nNo scores yet. Be the first.\n\nScores on this machine. No account, no network. Refreshes every 2 seconds. S rank starts at 15000 points.\n\nNo scores yet. Be the first.\n\nN"
+    },
+    "touchSmoke": {
+      "innerWidth": 390,
+      "scrollWidth": 390,
+      "startBtn": {
+        "w": 161,
+        "h": 53
+      },
+      "touchBody": true,
+      "tapStarted": true
+    }
+  },
+  "failures": [],
+  "finishedAt": "2026-12-02T07:09:10.728Z"
+}
