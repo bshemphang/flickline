@@ -1409,7 +1409,7 @@ function renderStats() {
   const lockOptions = playing || startScreen.classList.contains('hidden');
   if (crosshairPresetBtns) crosshairPresetBtns.querySelectorAll('button').forEach((btn) => { btn.disabled = lockOptions; });
   if (crosshairColorBtns) crosshairColorBtns.querySelectorAll('button').forEach((btn) => { btn.disabled = lockOptions; });
-  if (opponentSelect) opponentSelect.disabled = playing;
+  if (opponentSelect) opponentSelect.disabled = playing || playStyle === 'solo';
   if (ghostScoreStat) ghostScoreStat.classList.toggle('hidden', !playing || (!duelMode && !activeGhost));
   if (ghostScoreLabelEl) ghostScoreLabelEl.textContent = duelMode ? 'BOT' : (activeGhost ? activeGhost.name : 'LINE');
   if (ghostScoreEl && duelMode) ghostScoreEl.textContent = Number(duelBotRound.score || 0).toLocaleString();

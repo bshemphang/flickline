@@ -1233,6 +1233,9 @@ check('play style picker offers Solo, VS Bot Pace and VS Duel as one choice', ()
   assert.ok(source.includes("ghostEnabled = playStyle === 'race';"));
   assert.ok(source.includes("duelMode = playStyle === 'duel';"));
   assert.ok(source.includes("if (opponentSelect) opponentSelect.disabled = playing || playStyle === 'solo';"));
+  // The per-frame render must use the same rule, or it re-enables Rival in Solo on the next tick.
+  const soloDisableCount = (source.match(/opponentSelect\.disabled = playing \|\| playStyle === 'solo'/g) || []).length;
+  assert.ok(soloDisableCount >= 2);
 });
 
 check('header is a single slim row, title plus eyebrow plus tag on one line', () => {
