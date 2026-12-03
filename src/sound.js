@@ -69,31 +69,36 @@ export function createSound() {
   function triggerMusicStep() {
     if (!musicState.active || muted) return;
     const audio = ensureCtx();
-    if (!audio || audio.state !== 'running') return;
+    if (!audio) return;
+    if (audio.state === 'suspended') {
+      audio.resume();
+      return;
+    }
+    if (audio.state !== 'running') return;
     const pat = musicPatternFor(musicState.phase, musicState.overdrive);
     const step = musicStep % 16;
     musicStep += 1;
 
     // Kick on quarter notes (0, 4, 8, 12).
     if (step % 4 === 0) {
-      playVoice(audio, 'sine', 135, 42, 0.11, 0.065);
+      playVoice(audio, 'sine', 135, 42, 0.11, 0.16);
     }
     // Driving synth bassline.
     const bass = pat.bassNotes[step];
     if (bass) {
-      playVoice(audio, 'triangle', bass, bass * 0.99, 0.12, 0.045);
+      playVoice(audio, 'triangle', bass, bass * 0.99, 0.12, 0.13);
     }
     // Phase 2+ / Overdrive arpeggio.
     if (pat.arpNotes.length) {
       const arp = pat.arpNotes[step % pat.arpNotes.length];
       if (arp) {
         const mult = pat.overdrive ? 1.5 : 1;
-        playVoice(audio, pat.overdrive ? 'sawtooth' : 'sine', arp * mult, arp * mult, 0.075, pat.overdrive ? 0.022 : 0.024);
+        playVoice(audio, pat.overdrive ? 'sawtooth' : 'sine', arp * mult, arp * mult, 0.075, pat.overdrive ? 0.06 : 0.07);
       }
     }
     // Crisp high tick / hat on active steps.
     if (pat.hatSteps.includes(step)) {
-      playVoice(audio, 'square', pat.overdrive ? 4200 : 3200, 1800, 0.025, 0.012);
+      playVoice(audio, 'square', pat.overdrive ? 4200 : 3200, 1800, 0.025, 0.035);
     }
   }
 

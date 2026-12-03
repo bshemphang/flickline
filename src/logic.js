@@ -514,14 +514,15 @@ export function applyChainClear(round) {
 
 // Live Ghost Duel: deterministic Booth Line benchmark ghost so even the
 // very first booth visitor has a live opponent to race.
-export function buildProGhost(modeId = 'classic') {
+export function buildProGhost(modeId = 'classic', pace = 'pro') {
   const mode = modeConfig(modeId);
   const durationMs = mode.seconds * 1000;
-  const stepMs = modeId === 'blitz' ? 500 : 540;
-  const targetFinalScore = modeId === 'blitz' ? 6400 : 12600;
+  const casual = pace === 'casual';
+  const stepMs = casual ? (modeId === 'blitz' ? 900 : 950) : (modeId === 'blitz' ? 500 : 540);
+  const targetFinalScore = casual ? (modeId === 'blitz' ? 3200 : 6300) : (modeId === 'blitz' ? 6400 : 12600);
   const steps = Math.max(1, Math.floor(durationMs / stepMs));
   const points = [];
-  let seed = modeId === 'blitz' ? 90210 : 77709;
+  let seed = casual ? (modeId === 'blitz' ? 11223 : 33445) : (modeId === 'blitz' ? 90210 : 77709);
   const nextRand = () => {
     seed = (seed * 1664525 + 1013904223) >>> 0;
     return seed / 4294967296;
@@ -550,8 +551,8 @@ export function buildProGhost(modeId = 'classic') {
     });
   }
   return {
-    name: 'LINE',
-    label: "Today's Booth Line",
+    name: casual ? 'CASUAL' : 'LINE',
+    label: casual ? 'Casual Booth Line' : "Today's Booth Line",
     mode: mode.id,
     score: targetFinalScore,
     isPro: true,

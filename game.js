@@ -85,7 +85,7 @@ const BOARD_MIGRATION_KEY = 'flickline-board-migrated-v2';
 const ROUNDS_KEY = 'flickline-rounds-v1';
 const GUEST_COUNTER_KEY = 'flickline-guest-counter-v1';
 const GHOST_KEY = 'flickline-ghost-v1';
-const OPPONENT_KEY = 'flickline-opponent-v1';
+const OPPONENT_KEY = 'flickline-opponent-v2';
 const DUEL_MODE_KEY = 'flickline-duel-mode-v1';
 const LIVE_KEY = 'flickline-live-v1';
 const PB_KEY = 'flickline-pb-v1';
@@ -438,9 +438,9 @@ let duelBotFocus = null;
 let duelBotPosition = null;
 let recentBotSteals = [];
 let duelFinisherTimer = 0;
-let opponentId = ['line', 'easy', 'medium', 'pro'].includes(localStorage.getItem(OPPONENT_KEY))
+let opponentId = ['line', 'casual', 'easy', 'medium', 'pro'].includes(localStorage.getItem(OPPONENT_KEY))
   ? localStorage.getItem(OPPONENT_KEY)
-  : 'line';
+  : 'casual';
 let activeGhost = null;
 let lastGhostEventIndex = -1;
 let lastGhostPos = null;
@@ -473,6 +473,17 @@ let lastBoardAt = '';
 let pickedInitials = '';
 let roundShots = [];
 let roundHitTimesMs = [];
+let roundReplay = [];
+// Full-gameplay replay log: every target spawn plus every player action,
+// with normalized positions and ms timestamps. Exported as the WebM clip.
+function recordReplaySpawn(nx, ny, kind, radiusPx, lifeMs, label) {
+  if (!playing) return;
+  roundReplay.push({ type: 'spawn', t: Math.max(0, performance.now() - roundStartMs), nx, ny, kind, r: radiusPx, life: lifeMs, label: label || 0 });
+}
+function recordReplayAction(type, nx, ny, kind, points) {
+  if (!playing) return;
+  roundReplay.push({ type, t: Math.max(0, performance.now() - roundStartMs), nx, ny, kind, points: points || 0 });
+}
 let longestFlickSegment = null;
 
 function readGhosts() {
@@ -485,6 +496,7 @@ function readGhosts() {
 }
 
 function getGhostForMode(modeId) {
+  if (opponentId === 'casual') return buildProGhost(modeId, 'casual');
   if (opponentId !== 'line') return buildBotGhost(modeId, opponentId);
   const all = readGhosts();
   const saved = all[modeId];
@@ -527,7 +539,9 @@ function syncModeControls() {
   if (startBtn) startBtn.textContent = 'TAP TO PLAY - ' + selectedMode.seconds + ' SECONDS';
   if (modeNote) modeNote.textContent = duelMode
     ? 'Shared targets · first click scores and damages the rival · highest HP at 0:00 wins.'
-    : 'Race the pace ghost. Highest score when the clock ends wins.';
+    : (opponentId === 'casual'
+      ? 'Race the casual line. A relaxed pace, built for first-time players.'
+      : 'Race the pace ghost. Highest score when the clock ends wins.');
 }
 
 function setDuelMode(enabled) {
@@ -997,7 +1011,7 @@ function renderAttractTop5() {
 function updateAttractLine() {
   const duration = modeConfig(currentMode).seconds;
   if (attractLine) {
-    attractLine.textContent = 'ATTRACT MODE · DEMO ' + attractScore.toLocaleString() + ' PTS · TAP ANYWHERE TO PLAY - ' + duration + ' SECONDS';
+    attractLine.textContent = 'ATTRACT MODE · DEMO ' + attractScore.toLocaleString() + ' PTS · TAP TO PLAY - ' + duration + ' SECONDS';
   }
   const ctaEyebrow = document.getElementById('attractCtaEyebrow');
   const ctaSub = document.getElementById('attractCtaSub');
@@ -1006,7 +1020,7 @@ function updateAttractLine() {
   if (ctaEyebrow) ctaEyebrow.textContent = 'FLICKLINE · ' + duration + '-SECOND BOOTH CHALLENGE';
   if (ctaSub) ctaSub.textContent = 'CLICK THE TARGETS. FAST. ' + duration + ' SECONDS.';
   if (ctaButton) ctaButton.textContent = 'TAP TO PLAY - ' + duration + ' SECONDS';
-  if (top5Cta) top5Cta.textContent = 'TAP ANYWHERE TO PLAY - ' + duration + ' SECONDS';
+  if (top5Cta) top5Cta.textContent = 'TAP TO PLAY - ' + duration + ' SECONDS';
   if (attractHudScore) attractHudScore.textContent = attractScore.toLocaleString() + ' PTS';
   if (attractHudStreak) attractHudStreak.textContent = attractCombo + '× STREAK';
 }
@@ -1127,6 +1141,9 @@ function startAttract() {
   attractStep();
   window.clearInterval(attractCycleTick);
   attractCycleTick = window.setInterval(syncAttractCycle, 400);
+  // Booth music runs during attract too, once the audio context is live
+  // (after the visitor's first click); the browser blocks it before that.
+  sound.setMusicState({ active: true, phase: 1, overdrive: false });
   broadcastLiveState({
     status: 'attract',
     mode: currentMode,
@@ -1192,16 +1209,42 @@ function instantResetToAttract() {
 const initialsGrid = document.getElementById('initialsGrid');
 const initialsPickedEl = document.getElementById('initialsPicked');
 const initialsSavedEl = document.getElementById('initialsSaved');
+const initialsInput = document.getElementById('initialsInput');
+const endBoardList = document.getElementById('endBoardList');
+const endBoardHeading = document.getElementById('endBoardHeading');
 function renderInitials() {
   if (!initialsPickedEl) return;
   const shown = (pickedInitials + '___').slice(0, 3).split('').join(' ');
   initialsPickedEl.textContent = shown;
+  if (initialsInput) initialsInput.value = pickedInitials;
+}
+// Top 5 for this mode, shown on the end screen itself, so the board is
+// visible without opening Local results and without scrolling.
+function renderEndBoard() {
+  if (!endBoardList) return;
+  const entries = topScores(readBoard(), 5);
+  if (endBoardHeading) endBoardHeading.textContent = modeConfig(recordModeId()).label + ' leaderboard · Top 5';
+  endBoardList.innerHTML = '';
+  if (entries.length === 0) {
+    const li = document.createElement('li');
+    li.textContent = 'No scores yet. Be the first.';
+    endBoardList.appendChild(li);
+    return;
+  }
+  entries.forEach((entry, index) => {
+    const li = document.createElement('li');
+    const you = Boolean(entry.at && lastBoardAt && entry.at === lastBoardAt);
+    li.textContent = (index + 1) + '. ' + (entry.name || 'GUEST') + ' · ' + entry.score.toLocaleString() + ' pts · Rank ' + rankForScore(entry.score, entry.mode || 'classic') + (you ? ' · YOU' : '');
+    if (you) li.classList.add('you');
+    endBoardList.appendChild(li);
+  });
 }
 function saveInitials() {
   if (!isValidInitials(pickedInitials) || !lastBoardAt) return;
   const entries = withInitials(readBoard(), lastBoardAt, pickedInitials);
   saveBoard(entries);
   renderBoard();
+  renderEndBoard();
   if (lastRoundCardData) {
     lastRoundCardData.name = pickedInitials;
     renderEndQr(lastRoundCardData);
@@ -1248,6 +1291,20 @@ if (initialsGrid) {
   back.textContent = 'Back';
   back.addEventListener('click', backspaceInitial);
   initialsGrid.appendChild(back);
+}
+if (initialsInput) {
+  initialsInput.addEventListener('input', () => {
+    const clean = initialsInput.value.toUpperCase().replace(/[^A-Z]/g, '').slice(0, 3);
+    initialsInput.value = clean;
+    pickedInitials = clean;
+    renderInitials();
+    if (pickedInitials.length === 3) {
+      saveInitials();
+      scheduleAutoReset(6000);
+    } else {
+      scheduleAutoReset(10000);
+    }
+  });
 }
 
 function readStoredBoard(key) {
@@ -1704,6 +1761,7 @@ function spawnFlickChain(ramp) {
       const gained = pointsForHit({ kind: 'normal' }, round.combo + 1, reactionMs);
       round = applyHit(round, { kind: 'normal' }, reactionMs, flickPx);
       if (duelMode) recordDuelPlayerTarget(duelTarget, 'normal');
+      recordReplayAction('hit', normPos.nx, normPos.ny, 'chain', gained);
       roundHitTimesMs.push(Math.max(0, performance.now() - roundStartMs));
       addHitFx(prevHit, pos, false, true);
       showPopup(pt.x, pt.y, '+' + gained + ' · ' + reactionMs + 'ms', 'chain');
@@ -1723,6 +1781,7 @@ function spawnFlickChain(ramp) {
         const bonus = isOverdrive(round) ? Math.round(CHAIN_BONUS * OVERDRIVE_MULT) : CHAIN_BONUS;
         round = applyChainClear(round);
         showPopup(pt.x, Math.max(28, pt.y - 30), 'CHAIN CLEAR +' + bonus, 'chain');
+        recordReplayAction('bonus', normPos.nx, normPos.ny, 'chain', bonus);
         sound.play('chainClear');
       }
       if (round.shieldsEarned > shieldsBefore) {
@@ -1737,6 +1796,7 @@ function spawnFlickChain(ramp) {
     layer.appendChild(el);
     chainObj.nodes.push({ x: pt.x, y: pt.y, el });
     registerDuelTarget({ el, x: pt.x, y: pt.y, radius: targetSize / 2, kind: 'chain', chainObj, chainIndex: idx });
+    recordReplaySpawn(pt.x / Math.max(1, rect.width), pt.y / Math.max(1, rect.height), 'chain', targetSize / 2, lifetimeMs, idx + 1);
   });
 
   chainObj.timerId = window.setTimeout(() => {
@@ -1781,6 +1841,7 @@ function spawnDecoyTarget(ramp, avoidPos) {
       kind: 'miss',
     });
     round = applyDecoyHit(round);
+    recordReplayAction('decoy', Math.max(0, Math.min(1, dx / Math.max(1, arenaRect.width))), Math.max(0, Math.min(1, dy / Math.max(1, arenaRect.height))), 'decoy', 0);
     if (duelMode) {
       duelState = applyDuelFault(duelState, 'player', 'decoy');
       releaseDuelTarget(decoy.__flicklineDuelTarget, false);
@@ -1798,6 +1859,7 @@ function spawnDecoyTarget(ramp, avoidPos) {
   });
   layer.appendChild(decoy);
   registerDuelTarget({ el: decoy, x: dx, y: dy, radius: decoySize / 2, kind: 'decoy', botMayMisclick: opponentId === 'easy' && spawnCount % 6 === 0 });
+  recordReplaySpawn(dx / Math.max(1, rect.width), dy / Math.max(1, rect.height), 'decoy', decoySize / 2, decoyLife);
   window.setTimeout(() => {
     if (decoy.isConnected) {
       if (decoy.__flicklineDuelTarget) releaseDuelTarget(decoy.__flicklineDuelTarget);
@@ -1889,6 +1951,7 @@ function spawnTarget() {
     const gained = pointsForHit({ kind: isGold ? 'gold' : 'normal' }, round.combo + 1, reactionMs);
     round = applyHit(round, { kind: isGold ? 'gold' : 'normal' }, reactionMs, flickPx);
     if (duelMode) recordDuelPlayerTarget(el.__flicklineDuelTarget, isGold ? 'gold' : 'normal');
+    recordReplayAction('hit', normPos.nx, normPos.ny, isGold ? 'gold' : 'hit', gained);
     roundHitTimesMs.push(Math.max(0, performance.now() - roundStartMs));
     const isMilestone = isStreakMilestone(round.combo);
     addHitFx(prevHit, pos, isGold, false, isMilestone);
@@ -1914,6 +1977,7 @@ function spawnTarget() {
   });
   layer.appendChild(el);
   registerDuelTarget({ el, x, y, radius: targetSize / 2, kind: isGoldTarget ? 'gold' : 'normal' });
+  recordReplaySpawn(x / Math.max(1, rect.width), y / Math.max(1, rect.height), isGoldTarget ? 'gold' : 'normal', targetSize / 2, ramp.lifetimeMs);
   if (spawnCount >= 4 && layer.querySelectorAll('.target').length < maxTargets && Math.random() < decoyChanceFor(currentMode, elapsed)) {
     spawnDecoyTarget(ramp, { x, y });
   }
@@ -1965,7 +2029,7 @@ function finishDuel(winner) {
     if (duelFinisher) duelFinisher.classList.add('hidden');
     arena.classList.remove('ko-finisher');
     endRound();
-  }, 350);
+  }, 1400);
 }
 
 function endRound() {
@@ -2139,6 +2203,8 @@ function endRound() {
     ghostWon,
     shots: roundShots.slice(),
     longestFlickSegment,
+    replay: roundReplay.slice(),
+    durationMs: Math.min(mode.seconds * 1000, Math.max(0, Math.round(performance.now() - roundStartMs))),
   };
   renderEndQr(lastRoundCardData);
 
@@ -2161,6 +2227,7 @@ function endRound() {
   entries.push({ name: guestCode, score: round.score, accuracy: acc, avgMs: avg, flickPx: avgFlick, longestPx: round.longestFlickPx, mode: resultMode, at: boardAt });
   saveBoard(entries);
   renderBoard();
+  renderEndBoard();
   const logEntry = { score: round.score, rank, accuracy: acc, avgMs: avg, flickPx: avgFlick, longestPx: round.longestFlickPx, bestCombo: round.bestCombo, mode: resultMode, ...(duelMode ? { playerHp: duelState.playerHp, botHp: duelState.botHp, botScore: duelBotRound.score, duelWinner: duelState.winner } : {}), at: boardAt };
   saveRounds(appendRoundLog(readRounds(), logEntry));
   renderRounds();
@@ -2251,6 +2318,7 @@ function startRound() {
   applyPlayfieldShake(0, 0);
   roundShots = [];
   roundHitTimesMs = [];
+  roundReplay = [];
   longestFlickSegment = null;
   currentPhase = rampForElapsed(0, currentMode).phase;
   lastSecondLeft = mode.seconds;
@@ -2386,11 +2454,9 @@ arena.addEventListener('pointerdown', (event) => {
 arena.addEventListener('pointerdown', (event) => {
   // Don't hijack clicks on start-screen controls (mode switcher / ghost toggle / customize panel).
   if (event.target && event.target.closest && event.target.closest('.start-controls, #customizePanel')) return;
-  // Any touch on the arena during the demo starts a real round.
-  if (attractActive) {
-    startRound();
-    return;
-  }
+  // A round starts only on an explicit start control (TAP TO PLAY, the
+  // attract CTA, or Space). Taps elsewhere on the arena during attract
+  // do nothing, so customizing never starts a round by accident.
   if (!playing) return;
   if (event.target !== arena && event.target !== layer) return;
   const rect = arena.getBoundingClientRect();
@@ -2408,6 +2474,7 @@ arena.addEventListener('pointerdown', (event) => {
   });
   const usedBefore = round.shieldsUsed;
   round = applyMiss(round);
+  recordReplayAction('miss', Math.max(0, Math.min(1, mx / Math.max(1, rect.width))), Math.max(0, Math.min(1, my / Math.max(1, rect.height))), 'miss', 0);
   if (duelMode && round.shieldsUsed === usedBefore) {
     duelState = applyDuelFault(duelState, 'player', 'miss');
     updateDuelAfterAction();
@@ -2467,7 +2534,7 @@ if (opponentSelect) {
   opponentSelect.value = opponentId;
   opponentSelect.addEventListener('change', (event) => {
     if (playing) return;
-    opponentId = ['line', 'easy', 'medium', 'pro'].includes(event.target.value) ? event.target.value : 'line';
+    opponentId = ['line', 'casual', 'easy', 'medium', 'pro'].includes(event.target.value) ? event.target.value : 'casual';
     localStorage.setItem(OPPONENT_KEY, opponentId);
     updateGhostToggleLabel();
     broadcastLiveState({ status: 'attract', mode: currentMode, score: attractScore, combo: attractCombo, timeLeft: modeConfig(currentMode).seconds }, true);
@@ -2532,7 +2599,7 @@ if (videoBtn) {
     const result = await exportHighlightVideo(lastRoundCardData, (pct) => {
       videoBtn.textContent = 'Rendering ' + pct + '%...';
     });
-    videoBtn.textContent = result && result.ok ? 'Highlight Video Saved!' : 'Video export unsupported';
+    videoBtn.textContent = result && result.ok ? 'Full Round Clip Saved!' : 'Video export unsupported';
     scheduleAutoReset(12000);
     window.setTimeout(() => {
       videoBtn.textContent = origLabel;
@@ -2549,6 +2616,10 @@ if (replayMapBtn) {
 
 startBtn.addEventListener('click', startRound);
 againBtn.addEventListener('click', startRound);
+const attractCtaBtn = document.getElementById('attractCtaButton');
+if (attractCtaBtn) attractCtaBtn.addEventListener('click', startRound);
+const attractTop5Btn = document.getElementById('attractTop5Cta');
+if (attractTop5Btn) attractTop5Btn.addEventListener('click', startRound);
 if (soundBtn) {
   soundBtn.addEventListener('click', () => {
     soundMuted = !soundMuted;
@@ -2593,6 +2664,15 @@ if (csvBtn) {
   });
 }
 document.addEventListener('keydown', (event) => {
+  // Typing in the initials box is handled by the input itself; the global
+  // shortcuts below must not double-enter the same letter.
+  if (event.target && event.target.id === 'initialsInput') {
+    if (event.code === 'Enter') {
+      event.preventDefault();
+      startRound();
+    }
+    return;
+  }
   if (event.ctrlKey && event.shiftKey && event.key.toLowerCase() === 'o') {
     event.preventDefault();
     toggleOperatorPanel();

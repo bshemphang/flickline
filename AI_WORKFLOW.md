@@ -39,7 +39,7 @@ With Junie in WebStorm, we designed and implemented:
 - **Escalating Arcade Audio (`src/sound.js`):** Combo pitch scaling plus dedicated Web Audio cues for `shieldEarn`, `tick`, `chainNode`, `chainClear`, `overdrive`, and `dethrone`.
 
 ### 3. Automated Verification & Zero Regressions
-Every new pure function in the v1.0 feature pass was paired with deterministic Node assertions in `test/game.test.mjs`, growing that snapshot from **33 to 43 passing checks (0 failures)**. Later iterations expanded the current suite to 75 checks.
+Every new pure function in the v1.0 feature pass was paired with deterministic Node assertions in `test/game.test.mjs`, growing that snapshot from **33 to 43 passing checks (0 failures)**. Later iterations expanded the current suite to 82 checks.
 
 ---
 

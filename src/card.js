@@ -377,19 +377,43 @@ export async function shareOrDownloadScoutCard(data) {
   return { ok: true, method: 'download' };
 }
 
+// Pure replay helpers, tested in Node: match each spawn to the first
+// player hit at the same spot, and total the score at a replay time.
+export function matchSpawnHits(spawns, actions) {
+  const hitAt = new Map();
+  for (let i = 0; i < spawns.length; i += 1) {
+    const s = spawns[i];
+    let best = Infinity;
+    for (const a of actions) {
+      if (a.type !== 'hit' && a.type !== 'decoy') continue;
+      if (a.t < s.t || a.t >= s.t + s.life) continue;
+      if (Math.abs(a.nx - s.nx) < 0.02 && Math.abs(a.ny - s.ny) < 0.02) {
+        best = Math.min(best, a.t);
+      }
+    }
+    hitAt.set(i, best);
+  }
+  return hitAt;
+}
+
+export function replayScoreAt(actions, t) {
+  let score = 0;
+  for (const a of actions) {
+    if (a.t > t) continue;
+    if (a.type === 'hit' || a.type === 'bonus') score += Number(a.points) || 0;
+    else if (a.type === 'decoy') score -= 150;
+  }
+  return Math.max(0, score);
+}
+
 export function exportHighlightVideo(data, onProgress) {
   return new Promise((resolve) => {
     if (typeof MediaRecorder === 'undefined') {
       resolve({ ok: false, reason: 'MediaRecorder is not supported in this browser.' });
       return;
     }
-    const baseCanvas = renderScoutCardCanvas({ ...data, shots: [], longestFlickSegment: null });
-    if (!baseCanvas || typeof baseCanvas.captureStream !== 'function') {
-      resolve({ ok: false, reason: 'Canvas video capture is not supported in this browser.' });
-      return;
-    }
-    const W = baseCanvas.width;
-    const H = baseCanvas.height;
+    const W = 1080;
+    const H = 1920;
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
@@ -417,88 +441,174 @@ export function exportHighlightVideo(data, onProgress) {
     recorder.onstop = () => {
       const blob = new Blob(chunks, { type: mimeType || 'video/webm' });
       const url = URL.createObjectURL(blob);
-      const tag = (data.name && data.name.trim()) ? data.name.toUpperCase() : 'PLAYER';
+      const tag = (data.name && data.name.trim()) ? data.name.trim().toUpperCase() : 'PLAYER';
       const rank = data.rank || 'D';
       const a = document.createElement('a');
       a.href = url;
-      a.download = 'flickline-highlight-' + tag + '-' + rank + '.webm';
+      a.download = 'flickline-replay-' + tag + '-' + rank + '.webm';
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       resolve({ ok: true, bytes: blob.size });
     };
 
-    const shots = Array.isArray(data.shots) ? data.shots : [];
-    const { x: mapX, y: mapY, w: mapW, h: mapH } = SHOT_MAP_RECT;
-    const totalDurationMs = 4200;
-    const replayPhaseMs = 3100;
+    // Full round replay: every target spawn and every player action,
+    // played back in real time on a 9:16 canvas.
+    const replay = Array.isArray(data.replay) ? data.replay : [];
+    const durationMs = Math.max(3000, Math.min(60000, Number(data.durationMs) || 60000));
+    const endCardMs = 1200;
+    const totalMs = durationMs + endCardMs;
+    const spawns = replay.filter((e) => e.type === 'spawn');
+    const actions = replay.filter((e) => e.type !== 'spawn');
+    // Match each spawn to the first player hit at the same spot, so the
+    // replay hides a target the moment it was actually clicked.
+    const spawnHitAt = matchSpawnHits(spawns, actions);
+    const scoreAt = (t) => replayScoreAt(actions, t);
+    const arena = { x: 0, y: 300, w: W, h: 607 };
     const startedAt = performance.now();
 
     recorder.start();
 
     function drawFrame(now) {
       const elapsed = now - startedAt;
-      const pct = Math.min(1, elapsed / totalDurationMs);
+      const t = Math.min(durationMs, elapsed);
+      const pct = Math.min(1, elapsed / totalMs);
       if (typeof onProgress === 'function') onProgress(Math.round(pct * 100));
 
-      ctx.drawImage(baseCanvas, 0, 0);
+      ctx.fillStyle = '#070d19';
+      ctx.fillRect(0, 0, W, H);
 
-      // Animated progress sweep bar at top.
-      ctx.fillStyle = 'rgba(255, 255, 255, 0.35)';
-      ctx.fillRect(0, 0, W * pct, 10);
+      ctx.fillStyle = '#38bdf8';
+      ctx.font = '700 34px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText('FLICKLINE', 48, 84);
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '600 30px system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      ctx.fillText((data.modeLabel || 'Classic 60s').toUpperCase(), W - 48, 84);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '900 96px system-ui, sans-serif';
+      ctx.textAlign = 'left';
+      ctx.fillText(scoreAt(t).toLocaleString(), 48, 200);
+      ctx.fillStyle = '#facc15';
+      ctx.font = '800 44px system-ui, sans-serif';
+      ctx.textAlign = 'right';
+      const secsLeft = Math.max(0, Math.ceil((durationMs - t) / 1000));
+      ctx.fillText(secsLeft + 's', W - 48, 200);
+      ctx.fillStyle = 'rgba(255, 255, 255, 0.18)';
+      ctx.fillRect(48, 236, W - 96, 10);
+      ctx.fillStyle = '#38bdf8';
+      ctx.fillRect(48, 236, (W - 96) * (t / durationMs), 10);
 
-      // Reveal shots progressively during replayPhaseMs.
-      const revealRatio = Math.min(1, elapsed / replayPhaseMs);
-      const visibleCount = Math.max(0, Math.min(shots.length, Math.floor(revealRatio * shots.length)));
-
-      let prevHit = null;
-      for (let i = 0; i < visibleCount; i += 1) {
-        const s = shots[i];
-        const sx = mapX + 18 + s.nx * (mapW - 36);
-        const sy = mapY + 38 + s.ny * (mapH - 56);
-        const isRecent = i >= visibleCount - 3;
-        if (s.kind !== 'miss' && prevHit) {
-          ctx.save();
-          ctx.strokeStyle = isRecent
-            ? (s.kind === 'gold' ? 'rgba(250, 204, 21, 0.9)' : (s.kind === 'chain' ? 'rgba(192, 132, 252, 0.9)' : 'rgba(56, 189, 248, 0.85)'))
-            : 'rgba(56, 189, 248, 0.22)';
-          ctx.lineWidth = isRecent ? 3.5 : 1.5;
-          ctx.beginPath();
-          ctx.moveTo(prevHit.x, prevHit.y);
-          ctx.lineTo(sx, sy);
-          ctx.stroke();
-          ctx.restore();
-        }
-        if (s.kind === 'miss') {
-          ctx.strokeStyle = 'rgba(251, 113, 133, 0.9)';
-          ctx.lineWidth = 2;
-          ctx.beginPath();
-          ctx.moveTo(sx - 5, sy - 5); ctx.lineTo(sx + 5, sy + 5);
-          ctx.moveTo(sx + 5, sy - 5); ctx.lineTo(sx - 5, sy + 5);
-          ctx.stroke();
-        } else {
-          const color = s.kind === 'gold' ? '#facc15' : (s.kind === 'chain' ? '#c084fc' : '#38bdf8');
-          ctx.fillStyle = color;
-          ctx.beginPath();
-          ctx.arc(sx, sy, isRecent ? 7 : 4.5, 0, Math.PI * 2);
-          ctx.fill();
-          prevHit = { x: sx, y: sy };
-        }
+      ctx.fillStyle = '#0b1528';
+      ctx.fillRect(arena.x, arena.y, arena.w, arena.h);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.12)';
+      ctx.lineWidth = 1;
+      for (let gx = arena.x; gx <= arena.x + arena.w; gx += 54) {
+        ctx.beginPath(); ctx.moveTo(gx, arena.y); ctx.lineTo(gx, arena.y + arena.h); ctx.stroke();
+      }
+      for (let gy = arena.y; gy <= arena.y + arena.h; gy += 54) {
+        ctx.beginPath(); ctx.moveTo(arena.x, gy); ctx.lineTo(arena.x + arena.w, gy); ctx.stroke();
       }
 
-      if (elapsed >= replayPhaseMs && data.longestFlickSegment) {
-        const seg = data.longestFlickSegment;
-        const glowAlpha = 0.6 + 0.4 * Math.sin(elapsed * 0.015);
+      for (let i = 0; i < spawns.length; i += 1) {
+        const s = spawns[i];
+        if (t < s.t) continue;
+        const hitAt = spawnHitAt.get(i);
+        if (t >= hitAt || t >= s.t + s.life) continue;
+        const px = arena.x + s.nx * arena.w;
+        const py = arena.y + s.ny * arena.h;
+        const remain = 1 - (t - s.t) / s.life;
+        const alpha = 0.55 + 0.45 * remain;
         ctx.save();
-        ctx.strokeStyle = `rgba(250, 204, 21, ${glowAlpha.toFixed(2)})`;
-        ctx.lineWidth = 4;
-        ctx.beginPath();
-        ctx.moveTo(mapX + 18 + seg.from.nx * (mapW - 36), mapY + 38 + seg.from.ny * (mapH - 56));
-        ctx.lineTo(mapX + 18 + seg.to.nx * (mapW - 36), mapY + 38 + seg.to.ny * (mapH - 56));
-        ctx.stroke();
+        ctx.globalAlpha = alpha;
+        if (s.kind === 'gold') {
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.arc(px, py, 40, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#041022';
+          ctx.font = '900 40px system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('★', px, py + 2);
+        } else if (s.kind === 'chain') {
+          ctx.fillStyle = '#c084fc';
+          ctx.beginPath(); ctx.arc(px, py, 38, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 38px system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText(String(s.label || 1), px, py + 1);
+        } else if (s.kind === 'decoy') {
+          ctx.fillStyle = '#be123c';
+          ctx.save();
+          ctx.translate(px, py); ctx.rotate(Math.PI / 4);
+          ctx.fillRect(-26, -26, 52, 52);
+          ctx.restore();
+          ctx.fillStyle = '#ffffff';
+          ctx.font = '900 34px system-ui, sans-serif';
+          ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+          ctx.fillText('✕', px, py + 1);
+        } else {
+          ctx.fillStyle = '#38bdf8';
+          ctx.beginPath(); ctx.arc(px, py, 36, 0, Math.PI * 2); ctx.fill();
+          ctx.fillStyle = '#ffffff';
+          ctx.beginPath(); ctx.arc(px, py, 12, 0, Math.PI * 2); ctx.fill();
+        }
+        ctx.strokeStyle = 'rgba(255, 255, 255, 0.7)';
+        ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.arc(px, py, 46, -Math.PI / 2, -Math.PI / 2 + Math.PI * 2 * remain); ctx.stroke();
         ctx.restore();
       }
 
-      if (elapsed < totalDurationMs) {
+      for (const a of actions) {
+        const age = t - a.t;
+        if (age < 0 || age > 600) continue;
+        const px = arena.x + a.nx * arena.w;
+        const py = arena.y + a.ny * arena.h;
+        if (a.type === 'hit' || a.type === 'bonus') {
+          const k = Math.min(1, age / 350);
+          ctx.save();
+          ctx.globalAlpha = 1 - k;
+          ctx.strokeStyle = a.kind === 'gold' ? '#facc15' : (a.kind === 'chain' ? '#c084fc' : '#38bdf8');
+          ctx.lineWidth = 4;
+          ctx.beginPath(); ctx.arc(px, py, 20 + 44 * k, 0, Math.PI * 2); ctx.stroke();
+          ctx.fillStyle = a.kind === 'gold' ? '#facc15' : '#ffffff';
+          ctx.font = '900 36px system-ui, sans-serif';
+          ctx.textAlign = 'center';
+          ctx.fillText('+' + (Number(a.points) || 0), px, py - 52);
+          ctx.restore();
+        } else {
+          ctx.save();
+          ctx.globalAlpha = age > 350 ? 0 : 1;
+          ctx.strokeStyle = '#fb7185';
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.moveTo(px - 14, py - 14); ctx.lineTo(px + 14, py + 14);
+          ctx.moveTo(px + 14, py - 14); ctx.lineTo(px - 14, py + 14);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'alphabetic';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.font = '800 40px system-ui, sans-serif';
+      ctx.fillText('Rank ' + (data.rank || 'D') + ' · ' + (data.hits || 0) + ' hits · ' + (data.accuracy || 0) + '% accuracy', 48, arena.y + arena.h + 90);
+      ctx.fillStyle = '#94a3b8';
+      ctx.font = '600 30px system-ui, sans-serif';
+      ctx.fillText('FULL ROUND REPLAY · FLICKLINE', 48, arena.y + arena.h + 150);
+
+      if (elapsed >= durationMs) {
+        ctx.fillStyle = 'rgba(3, 9, 20, 0.82)';
+        ctx.fillRect(0, arena.y, W, arena.h);
+        ctx.fillStyle = '#ffffff';
+        ctx.font = '900 110px system-ui, sans-serif';
+        ctx.textAlign = 'center';
+        ctx.fillText('ROUND OVER', W / 2, arena.y + arena.h / 2 - 30);
+        ctx.fillStyle = '#facc15';
+        ctx.font = '900 84px system-ui, sans-serif';
+        ctx.fillText(Number(data.score || 0).toLocaleString() + ' PTS', W / 2, arena.y + arena.h / 2 + 80);
+      }
+
+      if (elapsed < totalMs) {
         requestAnimationFrame(drawFrame);
       } else {
         recorder.stop();

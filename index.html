@@ -59,6 +59,7 @@
           </div>
           <label class="opponent-choice" for="opponentSelect">Rival
             <select id="opponentSelect" aria-label="Choose race opponent" title="Fixed, synthetic pace profiles; no real-player data">
+              <option value="casual">Casual Line</option>
               <option value="line">Pace Ghost</option>
               <option value="easy">Rookie</option>
               <option value="medium">Rival</option>
@@ -99,7 +100,7 @@
             </div>
           </details>
         </div>
-        <p id="attractLine" class="attract-line hidden">ATTRACT MODE · TAP ANYWHERE TO PLAY - 60 SECONDS</p>
+        <p id="attractLine" class="attract-line hidden">ATTRACT MODE · TAP TO PLAY - 60 SECONDS</p>
       </div>
     </div>
     <div id="attractHud" class="attract-hud hidden" aria-hidden="true">
@@ -112,7 +113,7 @@
         <p class="eyebrow">TODAY'S BOOTH TOP 5</p>
         <h2 id="attractFastestLine">FASTEST REACTION TODAY: -</h2>
         <ol id="attractTop5List" class="attract-top5"></ol>
-        <p id="attractTop5Cta" class="attract-cta-bar">TAP ANYWHERE TO PLAY - 60 SECONDS</p>
+        <p id="attractTop5Cta" class="attract-cta-bar">TAP TO PLAY - 60 SECONDS</p>
       </div>
       <div id="attractCtaCard" class="attract-card attract-cta-card hidden">
         <p id="attractCtaEyebrow" class="eyebrow">FLICKLINE · 60-SECOND BOOTH CHALLENGE</p>
@@ -135,6 +136,18 @@
       </div>
       <p id="endDetail">0 hits - 0 percent accuracy - 0 ms average reaction</p>
       <p id="endFlick">Average flick 0px - Longest flick 0px - Shields used 0</p>
+      <div id="endBoardSection" class="end-board">
+        <h3 id="endBoardHeading">Top 5 · Classic 60s</h3>
+        <ol id="endBoardList" class="end-board-list"></ol>
+      </div>
+      <div id="initialsBox">
+        <p class="initials-title">Your initials for the board (tap or type A-Z)</p>
+        <p id="initialsPicked" class="initials-picked">_ _ _</p>
+        <input id="initialsInput" class="initials-input" type="text" inputmode="text" autocomplete="off" maxlength="3" placeholder="TYPE ABC" aria-label="Type your initials">
+        <div id="initialsGrid" class="initials-grid"></div>
+        <p id="initialsSaved" class="hint"></p>
+        <p class="privacy-note">Your tag stays on this booth - nothing is uploaded unless you scan the QR.</p>
+      </div>
       <div id="benchmarkBox" class="benchmark-box">
         <p id="benchHeadline" class="bench-headline">Your median flick: -</p>
         <p id="benchTempoLine" class="bench-tempo">Synthetic pace pulse: -</p>
@@ -164,17 +177,10 @@
           </div>
         </div>
       </div>
-      <div id="initialsBox">
-        <p class="initials-title">Your initials for the board (tap or type A-Z)</p>
-        <p id="initialsPicked" class="initials-picked">_ _ _</p>
-        <div id="initialsGrid" class="initials-grid"></div>
-        <p id="initialsSaved" class="hint"></p>
-        <p class="privacy-note">Your tag stays on this booth - nothing is uploaded unless you scan the QR.</p>
-      </div>
       <div class="end-actions">
         <button id="againBtn" type="button">TAP TO PLAY AGAIN</button>
         <button id="cardBtn" type="button" class="quiet action-pill">Share / Save 9:16 Card (PNG)</button>
-        <button id="videoBtn" type="button" class="quiet action-pill">Export 9:16 Clip (.webm)</button>
+        <button id="videoBtn" type="button" class="quiet action-pill">Export Full Round Clip (.webm)</button>
         <button id="replayMapBtn" type="button" class="quiet action-pill">Replay Shot Map</button>
       </div>
       <div id="resetWrap" class="reset-wrap">

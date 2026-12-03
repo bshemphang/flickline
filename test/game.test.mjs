@@ -86,6 +86,7 @@ import {
 import { toneFor, musicPatternFor } from '../src/sound.js';
 import { buildIcosahedron, buildOctahedron, rotatePoint3D, project3D } from '../src/stage3d.js';
 import { encodeQrMatrix } from '../src/qr.js';
+import { matchSpawnHits, replayScoreAt } from '../src/card.js';
 import { PRO_DATA } from '../src/pro-data.js';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
@@ -1095,6 +1096,90 @@ check('repository-wide Riot & Cloud9 IP compliance sweep passes across all runti
     assert.ok(content.includes("isn't endorsed by Riot Games"), `Missing Riot General Policies boilerplate in ${rel}`);
     assert.ok(content.includes('not an official Cloud9 product'), `Missing Cloud9 independent entry disclaimer in ${rel}`);
   }
+});
+
+check('Casual Line is a slower, beatable pace ghost', () => {
+  const casual = buildProGhost('classic', 'casual');
+  assert.equal(casual.name, 'CASUAL');
+  assert.equal(casual.score, 6300);
+  assert.equal(casual.events[1].tMs - casual.events[0].tMs, 950);
+  assert.equal(ghostStateAt(casual, 60000).score, 6300);
+  const blitz = buildProGhost('blitz', 'casual');
+  assert.equal(blitz.score, 3200);
+  assert.equal(blitz.events[1].tMs - blitz.events[0].tMs, 900);
+  const pro = buildProGhost('classic');
+  assert.equal(pro.name, 'LINE');
+  assert.equal(pro.score, 12600);
+});
+
+check('K.O. finisher holds 1400ms so the result can be seen', () => {
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  assert.match(source, /duelFinisherTimer = window\.setTimeout\([\s\S]*?\}, 1400\);/);
+});
+
+check('music is audible and runs during attract', () => {
+  const sound = fs.readFileSync(new URL('../src/sound.js', import.meta.url), 'utf8');
+  assert.ok(sound.includes("playVoice(audio, 'sine', 135, 42, 0.11, 0.16);"));
+  assert.ok(sound.includes("playVoice(audio, 'triangle', bass, bass * 0.99, 0.12, 0.13);"));
+  assert.ok(sound.includes('audio.resume();'));
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  assert.ok(source.includes('sound.setMusicState({ active: true, phase: 1, overdrive: false });'));
+});
+
+check('game is fullscreen and starts only on an explicit start control', () => {
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.shell { max-width: none; margin: 0; padding: 0; height: 100dvh;'));
+  assert.equal(css.includes('height: 480px;'), false);
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  assert.equal(source.includes('Any touch on the arena during the demo starts a real round.'), false);
+  assert.ok(source.includes("attractCtaBtn.addEventListener('click', startRound);"));
+  assert.ok(source.includes("attractTop5Btn.addEventListener('click', startRound);"));
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.equal(html.includes('TAP ANYWHERE TO PLAY'), false);
+});
+
+check('end screen shows the leaderboard and a typeable initials box', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('id="endBoardList"'));
+  assert.ok(html.includes('id="initialsInput"'));
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  assert.ok(source.includes('function renderEndBoard()'));
+  assert.ok(source.includes('renderEndBoard();'));
+  assert.ok(source.includes("initialsInput.addEventListener('input'"));
+});
+
+check('replay score and spawn matching are pure and correct', () => {
+  const actions = [
+    { type: 'hit', t: 100, nx: 0.5, ny: 0.5, points: 105 },
+    { type: 'hit', t: 200, nx: 0.6, ny: 0.4, points: 110 },
+    { type: 'bonus', t: 300, nx: 0.5, ny: 0.5, points: 350 },
+    { type: 'decoy', t: 400, nx: 0.7, ny: 0.7, points: 0 },
+  ];
+  assert.equal(replayScoreAt(actions, 0), 0);
+  assert.equal(replayScoreAt(actions, 150), 105);
+  assert.equal(replayScoreAt(actions, 250), 215);
+  assert.equal(replayScoreAt(actions, 350), 565);
+  assert.equal(replayScoreAt(actions, 450), 415);
+  const spawns = [
+    { type: 'spawn', t: 0, nx: 0.5, ny: 0.5, kind: 'hit', life: 1000 },
+    { type: 'spawn', t: 0, nx: 0.2, ny: 0.2, kind: 'hit', life: 1000 },
+  ];
+  const hits = matchSpawnHits(spawns, actions);
+  assert.equal(hits.get(0), 100);
+  assert.equal(hits.get(1), Infinity);
+});
+
+check('full round replay is recorded and exported as a WebM', () => {
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  assert.ok(source.includes('roundReplay = [];'));
+  assert.ok(source.includes('recordReplaySpawn('));
+  assert.ok(source.includes("recordReplayAction('hit'"));
+  assert.ok(source.includes('replay: roundReplay.slice(),'));
+  assert.ok(source.includes('durationMs: Math.min(mode.seconds * 1000'));
+  const card = fs.readFileSync(new URL('../src/card.js', import.meta.url), 'utf8');
+  assert.ok(card.includes('data.replay'));
+  assert.ok(card.includes('flickline-replay-'));
+  assert.equal(card.includes('flickline-highlight-'), false);
 });
 
 console.log('passed: ' + passed + ' checks, 0 failed');
