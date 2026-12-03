@@ -1,5 +1,7 @@
 # Flickline
 
+Play it live: https://bshemphang.github.io/flickline/
+
 A fast-paced esports flick and reaction mini game built for a Cloud9 booth. Entered in the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026** - **Category 3: Event Mini Game** and **Bonus Prize: Best AI-Powered Workflow Story** (see [AI_WORKFLOW.md](AI_WORKFLOW.md)).
 
 Built with **JetBrains WebStorm** (`.idea/` committed as supporting evidence) and **AI Coding Agent Junie**. Choose **Easy** or **Classic** for a 60-second round, or **Blitz** for a 30-second sprint; scores stay local, and each mode has its own score board where relevant.
