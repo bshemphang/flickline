@@ -1,2 +1,9 @@
 node_modules/
 .DS_Store
+
+# Keep licensed GRID source files out of the public repository.
+*.zst
+*.jsonl
+**/meta/
+/data/raw/
+/data/**/*.csv

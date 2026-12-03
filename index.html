@@ -12,78 +12,261 @@
 <main class="shell">
   <header class="top">
     <div>
-      <p class="eyebrow">Booth game - mouse or touch - 60 seconds</p>
-      <h1>Flickline</h1>
-      <p class="tag">Hit fast. Flick far. Do not miss.</p>
+      <p class="eyebrow">60-second arcade flick challenge</p>
+      <h1 id="brandTitle" title="Booth game">Flickline</h1>
+      <p class="tag">Hit targets. Follow 1→2→3 chains. Skip ◆✕ decoys.</p>
     </div>
-    <div class="stats" aria-live="polite">
-      <div class="stat"><span>Score</span><strong id="score">0</strong></div>
-      <div class="stat"><span>Time</span><strong id="time">60</strong></div>
-      <div class="stat"><span>Combo</span><strong id="combo">0</strong></div>
-      <div class="stat"><span>Accuracy</span><strong id="accuracy">100%</strong></div>
-      <div class="stat"><span>Avg flick</span><strong id="flick">0px</strong></div>
-      <div class="stat"><span>Shield</span><strong id="shield">0</strong></div>
-      <div class="stat"><span>Phase</span><strong id="phase">1 of 3</strong></div>
-      <div class="stat"><span>Sound</span><button id="soundBtn" type="button" class="quiet">Sound: on</button></div>
-    </div>
+    <button id="historyBtn" type="button" class="quiet history-trigger">Local results</button>
   </header>
 
   <section id="arena" class="arena" aria-label="Game arena">
-    <div id="startScreen" class="screen">
-      <h2>One round. 60 seconds.</h2>
-      <p class="howto">Targets appear and shrink. Tap or click them before they fade. Gold targets pay 250. A miss costs 25 and breaks your combo. Targets get smaller and faster as the round goes on. Every 10 hit streak earns a shield that absorbs one miss.</p>
-      <button id="startBtn" type="button">Start round</button>
-      <p id="attractLine" class="attract-line hidden">Demo playing. Press Start or Space, or click anywhere, to play.</p>
-      <div class="demo-row" aria-label="What the targets look like">
-        <span class="demo-target"></span><span class="demo-label">100 points</span>
-        <span class="demo-target gold"></span><span class="demo-label">Gold, 250 points</span>
-        <span class="demo-target small"></span><span class="demo-label">Phase 3, 40 pixels</span>
+    <canvas id="stage3dCanvas" class="stage3d-canvas" aria-hidden="true"></canvas>
+    <div id="timerBar" class="timer-bar" aria-hidden="true"><div id="timerFill" class="timer-fill"></div></div>
+    <div id="gameHud" class="game-hud" aria-live="polite">
+      <div class="hud-stat"><span>Time</span><strong id="time">60</strong><small id="phase">Phase 1</small></div>
+      <div class="hud-stat score-hud"><span>You</span><strong id="score">0</strong></div>
+      <div class="hud-stat"><span>Streak</span><strong id="combo">0</strong><small id="shieldHud">No shield</small></div>
+      <div id="ghostScoreStat" class="hud-stat ghost-score-hud hidden"><span id="ghostScoreLabel">LINE</span><strong id="ghostScore">0</strong></div>
+      <button id="soundBtn" type="button" class="quiet sound-hud">Sound: on</button>
+      <div id="duelHud" class="duel-hud hidden" aria-label="Duel hit points">
+        <div class="hp-side"><span>YOU <b id="playerHpText">100</b></span><div class="hp-track"><i id="playerHpBar"></i></div></div>
+        <strong class="hp-vs">VS</strong>
+        <div class="hp-side bot-hp"><span>BOT <b id="botHpText">100</b></span><div class="hp-track"><i id="botHpBar"></i></div></div>
       </div>
-      <p class="hint">Tap Start or press Space. Tap or click a target to shoot. Sound is on by default and off in booth mode until a round starts. Use the Sound button to mute it.</p>
+    </div>
+    <div class="sr-only" aria-live="polite">
+      <div class="stat"><span>Accuracy</span><strong id="accuracy">100%</strong></div>
+      <div class="stat"><span>Avg flick</span><strong id="flick">0px</strong></div>
+      <div class="stat"><span>Shield</span><strong id="shield">0</strong></div>
+    </div>
+    <div id="ghostPace" class="arena-pill ghost-pace hidden" aria-live="polite"></div>
+    <div id="overdriveBadge" class="arena-pill overdrive-badge hidden" aria-live="polite">OVERDRIVE 1.25×</div>
+    <div id="ghostReticle" class="ghost-reticle hidden" aria-hidden="true"><span id="ghostTag">LINE</span></div>
+    <div id="duelFinisher" class="duel-finisher hidden" aria-live="assertive"><strong>K.O.!</strong><span id="duelFinisherText">VICTORY</span></div>
+    <div id="crosshair" class="crosshair hidden" aria-hidden="true"></div>
+    <div id="hitmarker" class="hitmarker hidden" aria-hidden="true"></div>
+    <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
+    <div id="startScreen" class="screen">
+      <div class="start-card">
+        <p class="eyebrow">ONE ROUND · ONE CHANCE TO TOP THE BOARD</p>
+        <h2 id="startHeading">HIT TARGETS. FOLLOW 1→2→3.</h2>
+        <p class="howto">Click fast targets. Skip ◆✕ decoys.</p>
+        <div class="start-controls">
+          <div id="modeSwitch" class="mode-switch" role="group" aria-label="Game mode">
+            <button type="button" class="mode-btn" data-mode="easy" aria-pressed="false">Easy 60s</button>
+            <button type="button" class="mode-btn active" data-mode="classic" aria-pressed="true">Classic 60s</button>
+            <button type="button" class="mode-btn" data-mode="blitz" aria-pressed="false">Blitz 30s</button>
+          </div>
+          <label class="opponent-choice" for="opponentSelect">Rival
+            <select id="opponentSelect" aria-label="Choose race opponent" title="Fixed, synthetic pace profiles; no real-player data">
+              <option value="line">Pace Ghost</option>
+              <option value="easy">Rookie</option>
+              <option value="medium">Rival</option>
+              <option value="pro">Pro Tempo · synthetic</option>
+            </select>
+          </label>
+          <button id="ghostToggleBtn" type="button" class="ghost-toggle active" aria-pressed="true">Race: On</button>
+          <button id="duelToggleBtn" type="button" class="ghost-toggle" aria-pressed="false">VS Duel: Off</button>
+        </div>
+        <p id="modeNote" class="race-note">Race the pace ghost. Highest score when the clock ends wins.</p>
+        <div class="demo-row" aria-label="Target key">
+          <span class="demo-target"></span><span class="demo-label">Hit</span>
+          <span class="demo-target gold"></span><span class="demo-label">Gold +250</span>
+          <span class="demo-target chain">1</span><span class="demo-label">Chain +350</span>
+          <span class="demo-target decoy">✕</span><span class="demo-label">Skip −150</span>
+        </div>
+        <div class="start-actions">
+          <button id="startBtn" type="button" class="cta-primary">TAP TO PLAY — 60 SECONDS</button>
+          <details id="customizePanel" class="customize-panel">
+            <summary aria-label="Customize reticle and accessibility">⚙ Customize</summary>
+            <div class="customize-content">
+              <button id="cbBtn" type="button" class="quiet" aria-pressed="false">Color-blind safe: Off</button>
+              <div class="vision-guide">
+                <p>Uses shape, pattern, and high-contrast targets so color is never the only cue.</p>
+                <div class="vision-preview" aria-label="Target preview: normal dot, gold star, chain numbers, decoy stripes">
+                  <span class="vision-sample"><i class="vision-target normal">•</i><b>Hit</b></span>
+                  <span class="vision-sample"><i class="vision-target gold">★</i><b>Gold</b></span>
+                  <span class="vision-sample"><i class="vision-target chain">1-2-3</i><b>Chain</b></span>
+                  <span class="vision-sample"><i class="vision-target decoy">✕</i><b>Decoy</b></span>
+                </div>
+                <small>Keep it on if the shapes are easier for you to tell apart.</small>
+              </div>
+              <div id="crosshairBar" class="crosshair-bar" role="group" aria-label="Reticle presets">
+                <span class="crosshair-bar-label">Reticle</span>
+                <div id="crosshairPresetBtns" class="crosshair-presets"></div>
+                <div id="crosshairColorBtns" class="crosshair-colors" aria-label="Reticle color"></div>
+              </div>
+            </div>
+          </details>
+        </div>
+        <p id="attractLine" class="attract-line hidden">ATTRACT MODE · TAP ANYWHERE TO PLAY — 60 SECONDS</p>
+      </div>
+    </div>
+    <div id="attractHud" class="attract-hud hidden" aria-hidden="true">
+      <span class="attract-pill">LIVE DEMO</span>
+      <strong id="attractHudScore">0 PTS</strong>
+      <span id="attractHudStreak">0× STREAK</span>
+    </div>
+    <div id="attractOverlay" class="attract-overlay hidden" aria-hidden="true">
+      <div id="attractTop5Card" class="attract-card hidden">
+        <p class="eyebrow">TODAY'S BOOTH TOP 5</p>
+        <h2 id="attractFastestLine">FASTEST REACTION TODAY: —</h2>
+        <ol id="attractTop5List" class="attract-top5"></ol>
+        <p id="attractTop5Cta" class="attract-cta-bar">TAP ANYWHERE TO PLAY — 60 SECONDS</p>
+      </div>
+      <div id="attractCtaCard" class="attract-card attract-cta-card hidden">
+        <p id="attractCtaEyebrow" class="eyebrow">FLICKLINE · 60-SECOND BOOTH CHALLENGE</p>
+        <h2 class="attract-big-title">FLICKLINE</h2>
+        <p id="attractCtaSub" class="attract-big-sub">CLICK THE TARGETS. FAST. 60 SECONDS.</p>
+        <div id="attractCtaButton" class="attract-big-btn">TAP TO PLAY — 60 SECONDS</div>
+        <p class="attract-small-sub">Beat the pace ghost · No login · One tap.</p>
+      </div>
+    </div>
+    <div id="walkAwayBanner" class="walkaway-banner hidden" role="alert" aria-live="assertive">
+      <strong>STILL THERE?</strong> <span id="walkAwayText">Abandoning round in 5s — tap anywhere to keep playing.</span>
     </div>
     <div id="endScreen" class="screen hidden">
-      <h2 id="endTitle">Round over</h2>
-      <p id="endLine">Score 0 - Rank D</p>
+      <div class="end-header">
+        <span id="endRankBadge" class="rank-badge rank-D" aria-hidden="true">D</span>
+        <div>
+          <h2 id="endTitle">Round over</h2>
+          <p id="endLine">Score 0 - Rank D</p>
+        </div>
+      </div>
       <p id="endDetail">0 hits - 0 percent accuracy - 0 ms average reaction</p>
       <p id="endFlick">Average flick 0px - Longest flick 0px - Shields used 0</p>
-      <p id="endBest"></p>
-      <p id="endNext"></p>
+      <div id="benchmarkBox" class="benchmark-box">
+        <p id="benchHeadline" class="bench-headline">Your median flick: —</p>
+        <p id="benchTempoLine" class="bench-tempo">Synthetic pace pulse: —</p>
+        <p id="benchDetail" class="bench-detail">400 ms is aim trainer median · 273 ms is simple reaction only · Human Benchmark (81M+ clicks)</p>
+      </div>
+      <p id="ghostVerdict" class="ghost-verdict hidden"></p>
+      <div class="end-milestones">
+        <span id="endBest"></span>
+        <span id="endNext"></span>
+      </div>
+      <div id="scoutPanel" class="scout-panel">
+        <canvas id="shotMap" class="shot-map" width="220" height="110" aria-label="Shot map of hits and longest flick"></canvas>
+        <div class="scout-card">
+          <div class="scout-top">
+            <span id="scoutBadge" class="scout-badge">RISING</span>
+            <strong id="scoutTitle">Clutch Grinder</strong>
+          </div>
+          <p id="scoutSummary" class="scout-summary"></p>
+          <p id="scoutTip" class="scout-tip"></p>
+        </div>
+        <div id="qrBox" class="qr-box" aria-label="Take-home QR achievement card">
+          <canvas id="qrCanvas" width="120" height="120"></canvas>
+          <div class="qr-meta">
+            <strong id="qrTier">SPARK</strong>
+            <span id="qrPct">Faster than 50%</span>
+            <span id="qrCaption" class="qr-caption">Scan for share card</span>
+          </div>
+        </div>
+      </div>
       <div id="initialsBox">
-        <p class="initials-title">Your initials for the board</p>
+        <p class="initials-title">Your initials for the board (tap or type A-Z)</p>
         <p id="initialsPicked" class="initials-picked">_ _ _</p>
         <div id="initialsGrid" class="initials-grid"></div>
         <p id="initialsSaved" class="hint"></p>
+        <p class="privacy-note">Your tag stays on this booth — nothing is uploaded unless you scan the QR.</p>
       </div>
-      <button id="againBtn" type="button">Play again</button>
-      <p class="hint">Next player starts in 8 seconds. The board resets by itself.</p>
+      <div class="end-actions">
+        <button id="againBtn" type="button">TAP TO PLAY AGAIN</button>
+        <button id="cardBtn" type="button" class="quiet action-pill">Share / Save 9:16 Card (PNG)</button>
+        <button id="videoBtn" type="button" class="quiet action-pill">Export 9:16 Clip (.webm)</button>
+        <button id="replayMapBtn" type="button" class="quiet action-pill">Replay Shot Map</button>
+      </div>
+      <div id="resetWrap" class="reset-wrap">
+        <p id="resetHint" class="hint">Walk-away reset in 12s — tap Play again or enter initials.</p>
+        <div class="reset-bar"><div id="resetBarFill" class="reset-bar-fill"></div></div>
+      </div>
     </div>
     <div id="phaseBanner" class="banner hidden"></div>
     <div id="targetLayer"></div>
   </section>
 
-  <section class="board">
-    <div>
-      <h2>Local leaderboard</h2>
-      <p>Top 10 on this machine. No account, no network, no sign in.</p>
-    </div>
-    <ol id="boardList"></ol>
-    <button id="clearBtn" type="button" class="quiet">Clear board</button>
-  </section>
-
-  <section class="board">
-    <div>
-      <h2>Last 20 rounds</h2>
-      <p id="roundSummary">No rounds played yet on this machine.</p>
-    </div>
-    <ol id="roundLog"></ol>
-    <button id="csvBtn" type="button" class="quiet">Download last 20 rounds (CSV)</button>
-  </section>
-
-  <footer>
-    <p>Built for the Cloud9 x JetBrains Sky's the Limit Hackathon 2026, Category 3, Event Mini Game. Original name, art and code. No Riot assets.</p>
-    <p><a href="board.html" target="_blank" rel="noopener">Second screen leaderboard</a> - open it on another monitor at the booth. Add ?booth=1 to this page for booth mode.</p>
-  </footer>
 </main>
+
+<div id="historyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
+  <div class="modal-card history-card">
+    <div class="modal-head">
+      <div><p class="eyebrow">This machine only · no account</p><h2 id="historyTitle">Local results</h2></div>
+      <button id="historyCloseBtn" type="button" class="quiet">Close</button>
+    </div>
+    <section class="board">
+      <div><h2>Local leaderboard</h2><p>Top 10 for this mode, stored on this machine.</p></div>
+      <ol id="boardList"></ol>
+      <button id="clearBtn" type="button" class="quiet">Clear this mode</button>
+    </section>
+    <section class="board">
+      <div><h2>Last 20 rounds</h2><p id="roundSummary">No rounds played yet on this machine.</p></div>
+      <ol id="roundLog"></ol>
+      <button id="csvBtn" type="button" class="quiet">Download rounds (CSV)</button>
+    </section>
+    <footer>
+      <p><a href="board.html" target="_blank" rel="noopener">Open spectator screen</a> on a second monitor. Booth mode: add ?booth=1. Operator panel: Ctrl+Shift+O.</p>
+      <p class="legal-disclaimer">Flickline is an independent hackathon entry for the Cloud9 x JetBrains Hackathon 2026. It is not an official Cloud9 product and is not endorsed by Cloud9.</p>
+      <p class="legal-disclaimer">Flickline isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
+    </footer>
+  </div>
+</div>
+
+<div id="sharedCardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sharedCardTitle">
+  <div class="modal-card shared-card">
+    <p class="eyebrow">Flickline Take-Home Achievement Card</p>
+    <div class="shared-head">
+      <span id="sharedRankBadge" class="rank-badge rank-S">S</span>
+      <div>
+        <h2 id="sharedCardTitle">ACE — 15,420 PTS</h2>
+        <p id="sharedCardSub" class="shared-sub">Pro Tier · Top 3% · Classic 60s</p>
+      </div>
+    </div>
+    <div id="sharedCardGrid" class="shared-grid"></div>
+    <div class="modal-actions">
+      <button id="sharedBeatBtn" type="button">Beat This Score</button>
+      <button id="sharedCloseBtn" type="button" class="quiet">Close</button>
+    </div>
+  </div>
+</div>
+
+<div id="operatorModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="opTitle">
+  <div class="modal-card operator-card">
+    <div class="op-head">
+      <div>
+        <p class="eyebrow">Hidden Booth Operator Panel</p>
+        <h2 id="opTitle">Booth Diagnostics &amp; Controls</h2>
+      </div>
+      <span id="opOfflineBadge" class="op-badge">OFFLINE READY</span>
+    </div>
+    <div id="opStats" class="op-stats"></div>
+    <div class="op-row">
+      <label for="opResetSelect">Walk-away auto-reset:</label>
+      <select id="opResetSelect">
+        <option value="12000" selected>12 seconds (Booth default)</option>
+        <option value="15000">15 seconds</option>
+        <option value="10000">10 seconds</option>
+        <option value="0">Off (Manual reset)</option>
+      </select>
+    </div>
+    <div class="op-actions">
+      <button id="opInstantResetBtn" type="button" class="quiet action-pill">Instant Reset to Attract (R)</button>
+      <button id="opMuteBtn" type="button" class="quiet action-pill">Staff Mute: Off</button>
+      <button id="opKioskBtn" type="button" class="quiet action-pill">Kiosk Lock: Off</button>
+      <button id="opWakeBtn" type="button" class="quiet action-pill">Keep Screen Awake: Off</button>
+      <button id="opShakeBtn" type="button" class="quiet action-pill">Reduce Shake: Off</button>
+      <button id="opExportBoardBtn" type="button" class="quiet action-pill">Export Leaderboard (CSV)</button>
+      <button id="opExportRoundsBtn" type="button" class="quiet action-pill">Export Last 20 Rounds (CSV)</button>
+      <button id="opResetGhostBtn" type="button" class="quiet action-pill">Reset Booth Line Ghost</button>
+      <button id="opClearBoardBtn" type="button" class="quiet action-pill danger">Clear Leaderboard</button>
+    </div>
+    <p id="opStatus" class="hint"></p>
+    <div class="modal-actions">
+      <button id="opCloseBtn" type="button">Close Panel</button>
+    </div>
+  </div>
+</div>
+
 <script type="module" src="game.js"></script>
 </body>
 </html>

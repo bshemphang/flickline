@@ -1,1 +1,1 @@
-{"description":"Flickline, a 60 second booth flick trainer for Cloud9 x JetBrains Category 3","name":"flickline","scripts":{"serve":"python3 -m http.server 8765 --bind 127.0.0.1","test":"node test/game.test.mjs"},"type":"module","version":"0.8.0"}
+{"description":"Flickline, a 60 second booth flick trainer for Cloud9 x JetBrains Category 3","name":"flickline","scripts":{"start":"node server.mjs","serve":"python3 -m http.server 8765 --bind 127.0.0.1","test":"node test/game.test.mjs"},"type":"module","version":"1.1.0"}

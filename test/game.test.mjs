@@ -1,36 +1,93 @@
 import {
   ATTRACT_HIT_CHANCE,
+  BLITZ_SECONDS,
+  BOT_DIFFICULTIES,
+  CHAIN_BONUS,
+  CHAIN_LENGTH,
+  DECOY_CHANCE,
+  DECOY_PENALTY,
   GOLD_CHANCE,
   MIN_SPAWN_GAP_PX,
+  OVERDRIVE_MULT,
+  OVERDRIVE_STREAK,
   ROUND_SECONDS,
   ROUNDS_LOG_LIMIT,
   TARGET_LIFETIME_MS,
   TOUCH_MIN_TARGET_PX,
   appendRoundLog,
+  applyChainClear,
+  applyDecoyHit,
   applyExpiry,
   applyHit,
   applyMiss,
   attractHit,
+  attractPhaseAt,
   accuracy,
   averageFlickPx,
   averageReactionMs,
+  buildCrowdPrompts,
+  buildBotGhost,
+  buildProGhost,
+  chainSpawnWindow,
+  classifyPlaystyle,
+  compareFlickToBenchmarks,
+  createChainPoints,
+  decodeCardPayload,
+  decoyChanceFor,
   effectiveTargetSizePx,
+  encodeCardPayload,
+  evaluateTempoCadence,
+  entriesForMode,
+  duelTargetScore,
   flickDistance,
+  flickVelocityPxPerSec,
+  ghostStateAt,
+  hasMeaningfulPointerMovement,
+  isDecoyRoll,
   isGoldRoll,
+  isOverdrive,
   isValidInitials,
+  isWarmupTargetForMode,
+  leaderboardToCsv,
+  medianReactionMs,
+  modeConfig,
   newRound,
+  offlineCardSummary,
+  paceDelta,
+  percentileForScore,
   pointsForHit,
   pointsToNextRank,
   rampForElapsed,
   rankForScore,
   roundsToCsv,
+  shouldReplaceGhost,
   spawnFarEnough,
+  summarizeBoardSession,
   summarizeRounds,
+  targetPositionIsClear,
+  tierForRank,
+  tierInfoForScore,
   topScores,
+  walkAwayState,
   withInitials,
+  CROSSHAIR_COLORS,
+  CROSSHAIR_PRESETS,
 } from '../src/logic.js';
-import { toneFor } from '../src/sound.js';
+import {
+  applyDuelFault,
+  applyDuelHit,
+  createDuelState,
+  duelBotShouldHit,
+  duelLockDurationMs,
+  duelWinnerAtTime,
+  isTooLateForSteal,
+} from '../src/duel.js';
+import { toneFor, musicPatternFor } from '../src/sound.js';
+import { buildIcosahedron, buildOctahedron, rotatePoint3D, project3D } from '../src/stage3d.js';
+import { encodeQrMatrix } from '../src/qr.js';
+import { PRO_DATA } from '../src/pro-data.js';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 
 let passed = 0;
 function check(name, fn) {
@@ -45,6 +102,26 @@ check('round is 60 seconds', () => {
 
 check('normal fast hit pays 100 plus combo plus speed bonus', () => {
   assert.equal(pointsForHit({ kind: 'normal' }, 1, 200), 130);
+});
+
+check('VS Duel HP math, lock timing, win bounds, and steal grace are deterministic', () => {
+  let state = createDuelState();
+  assert.equal(state.playerHp, 100);
+  assert.equal(state.botHp, 100);
+  state = applyDuelHit(state, 'player', 'normal', true);
+  assert.equal(state.botHp, 90);
+  state = applyDuelHit(state, 'bot', 'gold');
+  assert.equal(state.playerHp, 86);
+  state = applyDuelFault(state, 'player', 'decoy');
+  assert.equal(state.playerHp, 68);
+  assert.equal(duelWinnerAtTime(state), 'bot');
+  assert.ok(duelLockDurationMs({ reactionMs: 520, travelMsPer300Px: 380 }, 300) > duelLockDurationMs({ reactionMs: 230, travelMsPer300Px: 150 }, 300));
+  assert.equal(duelBotShouldHit({ accuracyPct: 60 }, 1), true);
+  assert.equal(duelBotShouldHit({ accuracyPct: 60 }, 1), true);
+  assert.equal(duelBotShouldHit({ accuracyPct: 60 }, 2), false);
+  assert.equal(isTooLateForSteal({ x: 100, y: 100 }, [{ x: 100, y: 100, radius: 32, at: 1000 }], 1199), true);
+  assert.equal(isTooLateForSteal({ x: 180, y: 100 }, [{ x: 100, y: 100, radius: 32, at: 1000 }], 1100), false);
+  assert.equal(isTooLateForSteal({ x: 100, y: 100 }, [{ x: 100, y: 100, radius: 32, at: 1000 }], 1201), false);
 });
 
 check('gold hit pays more than normal hit', () => {
@@ -417,6 +494,547 @@ check('soak: 30 rounds back to back keep board at 10, log at 20, ranks correct',
   assert.deepEqual(JSON.parse(JSON.stringify(board)), board);
   assert.deepEqual(JSON.parse(JSON.stringify(log)), log);
   assert.equal(roundsToCsv(log).split('\n').length, 21);
+});
+
+check('blitz mode is 30 seconds and starts at phase 2 speed before phase 3', () => {
+  assert.equal(BLITZ_SECONDS, 30);
+  assert.equal(modeConfig('blitz').seconds, 30);
+  assert.equal(modeConfig('unknown').id, 'classic');
+  const firstHalf = rampForElapsed(5, 'blitz');
+  const secondHalf = rampForElapsed(20, 'blitz');
+  assert.equal(firstHalf.phase, 2);
+  assert.equal(firstHalf.sizePx, 52);
+  assert.equal(secondHalf.phase, 3);
+  assert.equal(secondHalf.sizePx, 40);
+  assert.ok(secondHalf.spawnMs < firstHalf.spawnMs);
+});
+
+check('blitz mode rank bands and pointsToNextRank scale for 30s sprints', () => {
+  assert.equal(rankForScore(8000, 'blitz'), 'S');
+  assert.equal(rankForScore(7999, 'blitz'), 'A');
+  assert.equal(rankForScore(6000, 'blitz'), 'A');
+  assert.equal(rankForScore(4000, 'blitz'), 'B');
+  assert.equal(rankForScore(2200, 'blitz'), 'C');
+  assert.equal(rankForScore(1000, 'blitz'), 'D');
+  assert.deepEqual(pointsToNextRank(7000, 'blitz'), { nextRank: 'S', points: 1000 });
+  assert.equal(pointsToNextRank(8000, 'blitz'), null);
+});
+
+check('Easy has a separate, forgiving ramp and delays extra pressure', () => {
+  assert.equal(modeConfig('easy').seconds, ROUND_SECONDS);
+  assert.deepEqual(rampForElapsed(0, 'easy'), { phase: 1, sizePx: 72, lifetimeMs: 1600, spawnMs: 900, maxTargets: 2 });
+  assert.deepEqual(rampForElapsed(20, 'easy'), { phase: 2, sizePx: 64, lifetimeMs: 1400, spawnMs: 800, maxTargets: 2 });
+  assert.deepEqual(rampForElapsed(40, 'easy'), { phase: 3, sizePx: 52, lifetimeMs: 1100, spawnMs: 650, maxTargets: 3 });
+  assert.equal(isWarmupTargetForMode(3, 10, 'easy'), true);
+  assert.equal(isWarmupTargetForMode(7, 10, 'easy'), false);
+  assert.equal(isWarmupTargetForMode(7, 20, 'easy'), false);
+  assert.equal(chainSpawnWindow(2, 1, 'easy'), false);
+  assert.equal(chainSpawnWindow(6, 14.9, 'easy'), false);
+  assert.equal(chainSpawnWindow(6, 15, 'easy'), true);
+  assert.equal(decoyChanceFor('easy', 10), 0);
+  assert.equal(decoyChanceFor('easy', 20), 0.05);
+  assert.equal(decoyChanceFor('easy', 40), DECOY_CHANCE);
+  assert.equal(rankForScore(4500, 'easy'), 'B');
+  assert.equal(rankForScore(4500, 'classic'), 'C');
+  assert.equal(duelTargetScore('blitz'), 5000);
+  assert.equal(duelTargetScore('easy'), 12600);
+});
+
+check('synthetic bot pace profiles are deterministic and explicitly distinct from measured players', () => {
+  assert.deepEqual(Object.keys(BOT_DIFFICULTIES), ['easy', 'medium', 'hard', 'pro']);
+  const easy = buildBotGhost('classic', 'easy');
+  const easyAgain = buildBotGhost('classic', 'easy');
+  const medium = buildBotGhost('classic', 'medium');
+  const hard = buildBotGhost('classic', 'hard');
+  const pro = buildBotGhost('classic', 'pro');
+  assert.deepEqual(easy, easyAgain);
+  assert.equal(easy.isBot, true);
+  assert.ok(easy.label.includes('synthetic'));
+  assert.ok(easy.score < medium.score && medium.score < hard.score && hard.score < pro.score);
+  for (const ghost of [easy, medium, hard, pro]) {
+    assert.ok(ghost.events.every((event, index) => event.tMs >= 0 && (index === 0 || event.tMs >= ghost.events[index - 1].tMs)));
+    assert.ok(ghost.events.every((event) => event.tMs < 60000));
+  }
+  const mediumBlitz = buildBotGhost('blitz', 'medium');
+  assert.ok(mediumBlitz.score > 0 && mediumBlitz.score < medium.score);
+  assert.equal(ghostStateAt(pro, 60000).score, pro.score);
+});
+
+check('reticle presets use shape names and all six static color choices are available', () => {
+  assert.deepEqual(CROSSHAIR_PRESETS.map((preset) => preset.label), ['Cross', 'Dot', 'Cross + Dot', 'Ring + Dot', 'Small Cross']);
+  assert.equal(CROSSHAIR_PRESETS.every((preset) => preset.shape && preset.defaultColor), true);
+  assert.deepEqual(CROSSHAIR_COLORS.map((color) => color.label), ['Cyan', 'Green', 'Pink', 'White', 'Orange', 'Blue']);
+});
+
+check('flick velocity computes pixels per second and guards invalid input', () => {
+  assert.equal(flickVelocityPxPerSec(250, 250), 1000);
+  assert.equal(flickVelocityPxPerSec(400, 200), 2000);
+  assert.equal(flickVelocityPxPerSec(0, 200), 0);
+  assert.equal(flickVelocityPxPerSec(200, 0), 0);
+});
+
+check('playstyle profiler classifies distinct archetypes with coaching tips', () => {
+  assert.equal(classifyPlaystyle(newRound()).title, 'Warming Up');
+  const lightning = { ...newRound(), hits: 50, shots: 52, reactionTotalMs: 50 * 160, flickTotalPx: 49 * 260, flickCount: 49, longestFlickPx: 400, bestCombo: 18 };
+  assert.equal(classifyPlaystyle(lightning).title, 'Lightning Flicker');
+  const precision = { ...newRound(), hits: 40, shots: 41, reactionTotalMs: 40 * 280, flickTotalPx: 39 * 180, flickCount: 39, longestFlickPx: 300, bestCombo: 15 };
+  assert.equal(classifyPlaystyle(precision).title, 'Laser Precision');
+  const combo = { ...newRound(), hits: 30, shots: 35, reactionTotalMs: 30 * 260, flickTotalPx: 29 * 190, flickCount: 29, longestFlickPx: 300, bestCombo: 28 };
+  assert.equal(classifyPlaystyle(combo).title, 'Combo Machine');
+  const sniper = { ...newRound(), hits: 20, shots: 22, reactionTotalMs: 20 * 290, flickTotalPx: 19 * 210, flickCount: 19, longestFlickPx: 460, bestCombo: 8 };
+  assert.equal(classifyPlaystyle(sniper).title, 'Long-Range Sniper');
+  const speed = { ...newRound(), hits: 15, shots: 22, reactionTotalMs: 15 * 200, flickTotalPx: 14 * 160, flickCount: 14, longestFlickPx: 250, bestCombo: 5 };
+  assert.equal(classifyPlaystyle(speed).title, 'Speed Demon');
+  const grinder = { ...newRound(), hits: 15, shots: 25, reactionTotalMs: 15 * 340, flickTotalPx: 14 * 180, flickCount: 14, longestFlickPx: 260, bestCombo: 4 };
+  assert.equal(classifyPlaystyle(grinder).title, 'Clutch Grinder');
+  assert.ok(classifyPlaystyle(grinder).tip.length > 10);
+});
+
+check('board session summary computes booth telemetry accurately', () => {
+  assert.deepEqual(summarizeBoardSession([], []), {
+    totalRounds: 0,
+    bestScore: 0,
+    fastestAvgMs: 0,
+    longestFlickPx: 0,
+    averageScore: 0,
+    bestAccuracy: 0,
+  });
+  const board = [{ score: 16200, avgMs: 180 }, { score: 12000, avgMs: 240 }];
+  const rounds = [
+    { score: 12000, accuracy: 88, avgMs: 240, longestPx: 390 },
+    { score: 16200, accuracy: 96, avgMs: 175, longestPx: 510 },
+  ];
+  const session = summarizeBoardSession(board, rounds);
+  assert.equal(session.totalRounds, 2);
+  assert.equal(session.bestScore, 16200);
+  assert.equal(session.fastestAvgMs, 175);
+  assert.equal(session.longestFlickPx, 510);
+  assert.equal(session.bestAccuracy, 96);
+});
+
+check('v1.0 sound cues shieldEarn and tick have valid tones', () => {
+  for (const event of ['shieldEarn', 'tick']) {
+    const tone = toneFor(event);
+    assert.ok(tone && tone.freq > 0 && tone.durationMs > 0, event + ' tone valid');
+  }
+});
+
+check('overdrive activates at combo 15 and multiplies hit points by 1.25x', () => {
+  assert.equal(OVERDRIVE_STREAK, 15);
+  assert.equal(OVERDRIVE_MULT, 1.25);
+  assert.equal(isOverdrive({ combo: 14 }), false);
+  assert.equal(isOverdrive({ combo: 15 }), true);
+  // Base 100 + combo cap 50 + fast 35 = 185 at combo 14; 185 * 1.25 = 231 at combo 15.
+  assert.equal(pointsForHit({ kind: 'normal' }, 14, 150), 185);
+  assert.equal(pointsForHit({ kind: 'normal' }, 15, 150), 231);
+});
+
+check('flick chain generates well-spaced points and awards chain clear bonus', () => {
+  const rand = mulberry32(424242);
+  const pts = createChainPoints(900, 480, 56, CHAIN_LENGTH, rand);
+  assert.equal(pts.length, 3);
+  for (const p of pts) {
+    assert.ok(p.x >= 56 && p.x <= 844);
+    assert.ok(p.y >= 56 && p.y <= 424);
+  }
+  assert.ok(flickDistance(pts[0], pts[1]) >= MIN_SPAWN_GAP_PX);
+  assert.ok(flickDistance(pts[1], pts[2]) >= MIN_SPAWN_GAP_PX);
+
+  let r = newRound();
+  r = applyChainClear(r);
+  assert.equal(r.score, CHAIN_BONUS);
+  assert.equal(r.chainsCleared, 1);
+
+  const odRound = { ...newRound(), combo: 15, score: 1000 };
+  const afterOd = applyChainClear(odRound);
+  assert.equal(afterOd.score, 1000 + Math.round(CHAIN_BONUS * OVERDRIVE_MULT));
+  assert.equal(afterOd.chainsCleared, 1);
+});
+
+check('live ghost duel pro benchmark is deterministic and interpolates cleanly', () => {
+  const g1 = buildProGhost('classic');
+  const g2 = buildProGhost('classic');
+  assert.deepEqual(g1, g2);
+  assert.equal(g1.name, 'LINE');
+  assert.ok(g1.events.length > 50);
+  const blitzGhost = buildProGhost('blitz');
+  assert.equal(blitzGhost.mode, 'blitz');
+  assert.ok(blitzGhost.score < g1.score);
+
+  const startState = ghostStateAt(g1, 0);
+  assert.equal(startState.active, true);
+  assert.equal(startState.score, 0);
+
+  const midState = ghostStateAt(g1, 30000);
+  assert.equal(midState.active, true);
+  assert.ok(midState.score > 0 && midState.score < g1.score);
+  assert.ok(midState.nx >= 0 && midState.nx <= 1);
+  assert.ok(midState.ny >= 0 && midState.ny <= 1);
+
+  const endState = ghostStateAt(g1, 65000);
+  assert.equal(endState.score, g1.score);
+
+  assert.deepEqual(paceDelta(1200, 1000), { delta: 200, status: 'ahead', label: '+200 AHEAD' });
+  assert.deepEqual(paceDelta(800, 1000), { delta: -200, status: 'behind', label: '-200 BEHIND' });
+  assert.deepEqual(paceDelta(1000, 1000), { delta: 0, status: 'tied', label: 'TIED' });
+
+  assert.equal(shouldReplaceGhost(g1, g1.score + 1), true);
+  assert.equal(shouldReplaceGhost(g1, g1.score), false);
+  assert.equal(shouldReplaceGhost(null, 500), true);
+  assert.equal(shouldReplaceGhost(null, 0), false);
+});
+
+check('signature feature audio cues chainNode, chainClear, overdrive, dethrone have valid tones', () => {
+  for (const event of ['chainNode', 'chainClear', 'overdrive', 'dethrone']) {
+    const tone = toneFor(event);
+    assert.ok(tone && tone.freq > 0 && tone.durationMs > 0, event + ' tone valid');
+  }
+});
+
+check('3D holographic stage geometry builds valid icosahedron and octahedron meshes', () => {
+  const ico = buildIcosahedron(1.5);
+  assert.equal(ico.vertices.length, 12);
+  assert.equal(ico.edges.length, 30);
+  for (const [x, y, z] of ico.vertices) {
+    const len = Math.hypot(x, y, z);
+    assert.ok(Math.abs(len - 1.5) < 1e-6, 'icosahedron vertex radius matches');
+  }
+  const oct = buildOctahedron(0.6);
+  assert.equal(oct.vertices.length, 6);
+  assert.equal(oct.edges.length, 12);
+});
+
+check('3D rotation preserves vector length and perspective projection clips behind camera', () => {
+  const pt = [1, 2, 3];
+  const rotated = rotatePoint3D(pt, 0.7, 1.1, -0.4);
+  const lenBefore = Math.hypot(...pt);
+  const lenAfter = Math.hypot(...rotated);
+  assert.ok(Math.abs(lenBefore - lenAfter) < 1e-6);
+
+  const center = project3D([0, 0, 0], 800, 480, 400, 4);
+  assert.equal(center.visible, true);
+  assert.equal(center.x, 400);
+  assert.equal(center.y, 240);
+
+  const behind = project3D([0, 0, -5], 800, 480, 400, 4);
+  assert.equal(behind.visible, false);
+});
+
+check('adaptive soundtrack escalates BPM and layers from phase 1 to 3 and overdrive', () => {
+  const p1 = musicPatternFor(1, false);
+  const p2 = musicPatternFor(2, false);
+  const p3 = musicPatternFor(3, false);
+  const od = musicPatternFor(2, true);
+  assert.ok(p2.bpm > p1.bpm && p3.bpm > p2.bpm);
+  assert.ok(od.bpm > p3.bpm);
+  assert.equal(p1.arpNotes.length, 0);
+  assert.ok(p2.arpNotes.length > 0);
+  assert.ok(p3.hatSteps.length > p2.hatSteps.length);
+  assert.equal(od.overdrive, true);
+});
+
+check('decoy hit deducts 150, clamps at zero, resets combo even with shield, and tracks decoysHit', () => {
+  assert.equal(DECOY_PENALTY, 150);
+  assert.equal(isDecoyRoll(0), true);
+  assert.equal(isDecoyRoll(DECOY_CHANCE), false);
+  const shielded = { ...newRound(), score: 500, combo: 12, shields: 1, shots: 12 };
+  const after = applyDecoyHit(shielded);
+  assert.equal(after.score, 350);
+  assert.equal(after.combo, 0);
+  assert.equal(after.shields, 1);
+  assert.equal(after.shots, 13);
+  assert.equal(after.decoysHit, 1);
+
+  const low = applyDecoyHit({ ...newRound(), score: 40, combo: 3 });
+  assert.equal(low.score, 0);
+  assert.equal(low.combo, 0);
+  const decoyTone = toneFor('decoy');
+  assert.ok(decoyTone && decoyTone.freq > 0 && decoyTone.durationMs > 0);
+});
+
+check('bestReactionMs tracks fastest positive hit across the round', () => {
+  let r = newRound();
+  assert.equal(r.bestReactionMs, 0);
+  r = applyHit(r, { kind: 'normal' }, 260);
+  assert.equal(r.bestReactionMs, 260);
+  r = applyHit(r, { kind: 'normal' }, 142);
+  assert.equal(r.bestReactionMs, 142);
+  r = applyHit(r, { kind: 'normal' }, 195);
+  assert.equal(r.bestReactionMs, 142);
+});
+
+check('percentile, tier, take-home QR card codec, and leaderboard CSV work cleanly', () => {
+  assert.equal(percentileForScore(0), 1);
+  assert.ok(percentileForScore(15500, 'classic') >= 90);
+  assert.ok(percentileForScore(8200, 'blitz') >= 90);
+  assert.equal(tierForRank('S'), 'APEX FLICK');
+  assert.equal(tierForRank('A'), 'HYPERLINE');
+  assert.equal(tierForRank('D'), 'SPARK');
+
+  const encoded = encodeCardPayload({
+    name: 'ACE',
+    score: 15420,
+    rank: 'S',
+    accuracy: 96,
+    avgMs: 198,
+    bestMs: 124,
+    percentile: 96,
+    mode: 'classic',
+  });
+  const decoded = decodeCardPayload(encoded);
+  assert.deepEqual(decoded, {
+    name: 'ACE',
+    score: 15420,
+    rank: 'S',
+    tier: 'APEX FLICK',
+    accuracy: 96,
+    avgMs: 198,
+    bestMs: 124,
+    percentile: 96,
+    mode: 'classic',
+    modeLabel: 'Classic 60s',
+  });
+  assert.equal(decodeCardPayload('invalid'), null);
+  const offlineSummary = offlineCardSummary({ name: 'G01', score: 15420, tier: 'APEX FLICK', accuracy: 96, avgMs: 198, bestMs: 124, mode: 'classic' });
+  assert.ok(offlineSummary.length <= 136);
+  assert.ok(!offlineSummary.includes('127.0.0.1'));
+  assert.ok(offlineSummary.includes('15420 PTS'));
+  const vsCard = decodeCardPayload(encodeCardPayload({ name: 'G02', score: 7200, rank: 'C', accuracy: 82, avgMs: 310, bestMs: 220, percentile: 64, mode: 'vs' }));
+  assert.equal(vsCard.mode, 'vs');
+  assert.equal(vsCard.modeLabel, 'VS Duel 60s');
+  const easyCard = decodeCardPayload(encodeCardPayload({ name: 'NEW', score: 4800, rank: 'B', accuracy: 80, avgMs: 320, bestMs: 220, percentile: 60, mode: 'easy' }));
+  assert.equal(easyCard.mode, 'easy');
+  assert.equal(easyCard.modeLabel, 'Easy 60s');
+
+  const csv = leaderboardToCsv([
+    { name: 'ACE', score: 15420, accuracy: 96, avgMs: 198, flickPx: 260, longestPx: 440, mode: 'classic', at: '2026-01-01T00:00:00Z' },
+  ]);
+  const lines = csv.split('\n');
+  assert.equal(lines.length, 2);
+  assert.ok(lines[0].startsWith('place,name,score,rank,mode,'));
+  assert.ok(lines[1].startsWith('1,ACE,15420,S,classic,96,198,260,440,'));
+});
+
+check('offline QR encoder builds valid ISO matrix with finder patterns for take-home card URL', () => {
+  const url = 'https://flickline.app/?card=v1.ACE.15420.S.96.198.124.96.c';
+  const qr1 = encodeQrMatrix(url);
+  const qr2 = encodeQrMatrix(url);
+  assert.equal(qr1.size, qr2.size);
+  assert.ok(qr1.size >= 25 && (qr1.size - 17) % 4 === 0, 'valid QR size ' + qr1.size);
+  assert.equal(qr1.modules.length, qr1.size);
+  // Check top-left, top-right, bottom-left 7x7 finder center (3,3) is dark and ring (1,1) is light.
+  const s = qr1.size;
+  for (const [r0, c0] of [[0, 0], [0, s - 7], [s - 7, 0]]) {
+    assert.equal(qr1.modules[r0][c0], 1);
+    assert.equal(qr1.modules[r0 + 1][c0 + 1], 0);
+    assert.equal(qr1.modules[r0 + 3][c0 + 3], 1);
+  }
+  // Dark module at (size - 8, 8).
+  assert.equal(qr1.modules[s - 8][8], 1);
+});
+
+check('Flickline named tiers compute exact pointsToNext across all 6 bands and max tier', () => {
+  const low = tierInfoForScore(1200, 'classic');
+  assert.equal(low.name, 'SPARK');
+  assert.equal(low.nextName, 'SNAP');
+  assert.equal(low.pointsToNext, 1800);
+  assert.equal(low.isMax, false);
+
+  const mid = tierInfoForScore(9500, 'classic');
+  assert.equal(mid.name, 'VELOCITY');
+  assert.equal(mid.nextName, 'HYPERLINE');
+  assert.equal(mid.pointsToNext, 3000);
+
+  const top = tierInfoForScore(16200, 'classic');
+  assert.equal(top.name, 'APEX FLICK');
+  assert.equal(top.isMax, true);
+  assert.equal(top.pointsToNext, 0);
+
+  const blitzTop = tierInfoForScore(8100, 'blitz');
+  assert.equal(blitzTop.name, 'APEX FLICK');
+  assert.equal(blitzTop.isMax, true);
+});
+
+check('30s attract cycle rotates 15s ghost -> 10s top5 -> 5s cta and loops cleanly', () => {
+  assert.equal(attractPhaseAt(0).phase, 'ghost');
+  assert.equal(attractPhaseAt(14999).phase, 'ghost');
+  assert.equal(attractPhaseAt(15000).phase, 'top5');
+  assert.equal(attractPhaseAt(24999).phase, 'top5');
+  assert.equal(attractPhaseAt(25000).phase, 'cta');
+  assert.equal(attractPhaseAt(29999).phase, 'cta');
+  assert.equal(attractPhaseAt(30000).phase, 'ghost');
+  assert.equal(attractPhaseAt(46000).phase, 'top5');
+});
+
+check('mid-round walk-away state warns at 10s and abandons at 15s', () => {
+  assert.equal(walkAwayState(0).status, 'active');
+  assert.equal(walkAwayState(9999).status, 'active');
+  const w1 = walkAwayState(10000);
+  assert.equal(w1.status, 'warn');
+  assert.equal(w1.secondsLeft, 5);
+  const w2 = walkAwayState(14100);
+  assert.equal(w2.status, 'warn');
+  assert.equal(w2.secondsLeft, 1);
+  assert.equal(walkAwayState(15000).status, 'abandon');
+});
+
+check('pointer movement only counts as activity after the deliberate 6px threshold', () => {
+  assert.equal(hasMeaningfulPointerMovement(null, { x: 0, y: 0 }), false);
+  assert.equal(hasMeaningfulPointerMovement({ x: 10, y: 10 }, { x: 14, y: 13 }), false);
+  assert.equal(hasMeaningfulPointerMovement({ x: 10, y: 10 }, { x: 16, y: 10 }), true);
+});
+
+check('target clearance checks every active target using both radii plus padding', () => {
+  const active = [{ x: 100, y: 100, radius: 32 }, { x: 320, y: 180, radius: 24 }];
+  assert.equal(targetPositionIsClear({ x: 160, y: 100 }, 32, active), false);
+  assert.equal(targetPositionIsClear({ x: 200, y: 100 }, 32, active), true);
+  assert.equal(targetPositionIsClear({ x: 320, y: 180 }, 32, active), false);
+});
+
+check('round summaries exclude abandoned and empty zero-point records', () => {
+  const summary = summarizeRounds([
+    { score: 0, accuracy: 0, hits: 0, shots: 0, abandoned: true },
+    { score: 0, accuracy: 0, hits: 0, shots: 0 },
+    { score: 1200, accuracy: 60, hits: 6, shots: 10 },
+    { score: 800, accuracy: 50, hits: 4, shots: 8 },
+  ]);
+  assert.deepEqual(summary, { rounds: 2, bestScore: 1200, averageScore: 1000, bestAccuracy: 60 });
+});
+
+check('mode leaderboard filtering keeps Classic, Easy, and Blitz results separate', () => {
+  const entries = [
+    { name: 'A', score: 1000, mode: 'classic' },
+    { name: 'B', score: 2000, mode: 'blitz' },
+    { name: 'C', score: 3000, mode: 'easy' },
+    { name: 'D', score: 500, mode: undefined },
+  ];
+  assert.deepEqual(entriesForMode(entries, 'classic').map((entry) => entry.name), ['A', 'D']);
+  assert.deepEqual(entriesForMode(entries, 'blitz').map((entry) => entry.name), ['B']);
+  assert.deepEqual(entriesForMode(entries, 'easy').map((entry) => entry.name), ['C']);
+});
+
+check('all arena pointerdowns update activity in capture phase before target stopPropagation', () => {
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  assert.match(source, /arena\.addEventListener\('pointerdown',\s*\(event\)\s*=>\s*\{\s*if \(!playing\) return;\s*markPlayerActivity\(performance\.now\(\), event\);\s*\}, true\);/);
+});
+
+check('game viewport has one HUD, a focused start card, and modal-only history', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(html.includes('id="gameHud"'));
+  assert.ok(html.includes('class="start-card"'));
+  assert.ok(html.includes('id="historyModal"'));
+  assert.match(css, /\.shell\s*\{[^}]*height:\s*100dvh/s);
+  assert.match(css, /html, body\s*\{[^}]*overflow:\s*hidden/s);
+});
+
+check('spectator TV keeps distinct pace and #1 labels inside a fixed-height 16:9 layout', () => {
+  const html = fs.readFileSync(new URL('../board.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('id="paceGhostPill"'));
+  assert.ok(html.includes('id="bestScorePill"'));
+  assert.ok(html.includes('id="npTimeLabel">ROUND</span>'));
+  assert.match(html, /\.tv-shell\s*\{[^}]*height:\s*100dvh/s);
+  assert.match(html, /grid-template-rows:\s*auto\s+minmax\(0,\s*1fr\)\s+auto\s+auto/);
+});
+
+check('static server handles an occupied port without an unhandled startup error', () => {
+  const source = fs.readFileSync(new URL('../server.mjs', import.meta.url), 'utf8');
+  assert.match(source, /server\.on\('error'/);
+  assert.match(source, /error\.code === 'EADDRINUSE'/);
+  assert.match(source, /Flickline is already running at/);
+});
+
+check('crowd prompts distinguish a synthetic pace ghost from the real local leader', () => {
+  const emptyPrompts = buildCrowdPrompts([], [], 12600);
+  assert.ok(emptyPrompts[0].includes('PACE GHOST'));
+  assert.ok(emptyPrompts[0].includes('SYNTHETIC'));
+  assert.ok(emptyPrompts.some((p) => p.includes('TAP TO PLAY')));
+
+  const board = [
+    { name: 'ACE', score: 15200, avgMs: 182 },
+    { name: 'ZEN', score: 13100, avgMs: 210 },
+    { name: 'KAI', score: 11400, avgMs: 225 },
+  ];
+  const fullPrompts = buildCrowdPrompts(board, [{ score: 15200, avgMs: 182, accuracy: 94 }], 12600);
+  assert.ok(fullPrompts[0].includes("TODAY'S #1"));
+  assert.ok(fullPrompts.some((p) => p.includes('#3 (KAI)')));
+  assert.ok(fullPrompts.some((p) => p.includes('FASTEST AVG HIT TIME') && p.includes('182 ms')));
+});
+
+check('medianReactionMs computes exact odd/even medians from per-hit samples', () => {
+  let r = newRound();
+  r = applyHit(r, { kind: 'normal' }, 410);
+  r = applyHit(r, { kind: 'normal' }, 210);
+  r = applyHit(r, { kind: 'normal' }, 310);
+  assert.equal(medianReactionMs(r), 310);
+  r = applyHit(r, { kind: 'normal' }, 350);
+  assert.equal(medianReactionMs(r), 330);
+});
+
+check('compareFlickToBenchmarks classifies all 4 bands and keeps 400ms aim vs 273ms reaction separate', () => {
+  const b1 = compareFlickToBenchmarks(220, PRO_DATA.benchmarks);
+  assert.equal(b1.band, 'PRO TEMPO');
+  assert.ok(b1.detailLine.includes('400 ms'));
+  assert.ok(b1.detailLine.includes('273 ms'));
+  assert.ok(b1.credit.includes('Human Benchmark'));
+
+  assert.equal(compareFlickToBenchmarks(310, PRO_DATA.benchmarks).band, 'ABOVE THE CROWD');
+  assert.equal(compareFlickToBenchmarks(400, PRO_DATA.benchmarks).band, 'AROUND THE AIM MEDIAN');
+  assert.equal(compareFlickToBenchmarks(510, PRO_DATA.benchmarks).band, 'WARM-UP PACE');
+});
+
+check('evaluateTempoCadence measures matched seconds and hits on kill cadence', () => {
+  const empty = evaluateTempoCadence([], 60, 1650);
+  assert.equal(empty.matchedSeconds, 0);
+  assert.equal(empty.hitsOnCadence, 0);
+
+  const hits = [800, 1900, 3200, 4600, 12000];
+  const res = evaluateTempoCadence(hits, 60, 1650);
+  assert.equal(res.totalHits, 5);
+  assert.equal(res.hitsOnCadence, 4);
+  assert.ok(res.matchedSeconds >= 5 && res.matchedSeconds <= 10);
+});
+
+check('static data/pro.json is under 10KB, matches bundled PRO_DATA, and contains zero Riot IP', () => {
+  const raw = fs.readFileSync(new URL('../data/pro.json', import.meta.url), 'utf8');
+  assert.ok(Buffer.byteLength(raw, 'utf8') < 10 * 1024, 'pro.json must stay under 10 KB');
+  const parsed = JSON.parse(raw);
+  assert.deepEqual(parsed, PRO_DATA);
+  assert.equal(parsed.benchmarks.humanMedianReactionMs, 273);
+  assert.equal(parsed.benchmarks.aimTrainerMedianMs, 400);
+  assert.equal(/\b(riot|valorant|spike|radiant|immortal|vandal|phantom|tenz)\b/i.test(raw), false);
+});
+
+check('repository-wide Riot & Cloud9 IP compliance sweep passes across all runtime files', () => {
+  const forbiddenGameTerms = /\b(valorant|jett|sage|cypher|killjoy|omen|sova|phoenix|raze|reyna|vandal|odin|sheriff|spike|radiant|immortal|ascendant|duelist|sentinel|initiator|controller|tenz|zellsis|v1c|tungsten|din next)\b/i;
+  const forbiddenPalette = /(#ff4655|#0f1923|#ece8e1)/i;
+  const forbiddenLockup = /CLOUD9\s*[×x]\s*JETBRAINS/i;
+  const runtimeFiles = [
+    '../index.html',
+    '../board.html',
+    '../game.js',
+    '../style.css',
+    '../data/pro.json',
+    '../src/logic.js',
+    '../src/sound.js',
+    '../src/stage3d.js',
+    '../src/card.js',
+    '../src/qr.js',
+    '../src/pro-data.js',
+  ];
+  for (const rel of runtimeFiles) {
+    const content = fs.readFileSync(new URL(rel, import.meta.url), 'utf8');
+    assert.equal(forbiddenGameTerms.test(content), false, `Forbidden IP term found in ${rel}`);
+    assert.equal(forbiddenPalette.test(content), false, `Forbidden palette hex found in ${rel}`);
+    // Allow plain-text hackathon event name in the legal disclaimer lines only.
+    const withoutDisclaimer = content.replace(/independent hackathon entry for the Cloud9 x JetBrains Hackathon 2026/gi, '');
+    assert.equal(forbiddenLockup.test(withoutDisclaimer), false, `Logo lockup wording found in ${rel}`);
+  }
+  for (const rel of ['../index.html', '../board.html', '../README.md']) {
+    const content = fs.readFileSync(new URL(rel, import.meta.url), 'utf8');
+    assert.ok(content.includes("isn't endorsed by Riot Games"), `Missing Riot General Policies boilerplate in ${rel}`);
+    assert.ok(content.includes('not an official Cloud9 product'), `Missing Cloud9 independent entry disclaimer in ${rel}`);
+  }
 });
 
 console.log('passed: ' + passed + ' checks, 0 failed');
