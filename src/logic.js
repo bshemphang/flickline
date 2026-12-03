@@ -704,6 +704,18 @@ export function ghostStateAt(ghost, elapsedMs) {
   return { active: true, nx: last.nx, ny: last.ny, score: last.score, eventIndex: events.length - 1 };
 }
 
+// Points a ghost hit pays, for the visible ghost-echo pop. Returns null
+// when the event index is out of range, so the renderer never pops for
+// a hit that did not happen.
+export function ghostHitDelta(ghost, eventIndex) {
+  if (!ghost || !Array.isArray(ghost.events)) return null;
+  const index = Math.floor(Number(eventIndex));
+  if (!Number.isFinite(index) || index < 0 || index >= ghost.events.length) return null;
+  const event = ghost.events[index];
+  const prevScore = index === 0 ? 0 : Number(ghost.events[index - 1].score) || 0;
+  return { delta: Number(event.score || 0) - prevScore, kind: event.kind || 'hit', score: Number(event.score || 0) };
+}
+
 export function paceDelta(playerScore, ghostScore) {
   const delta = Math.round((playerScore || 0) - (ghostScore || 0));
   if (delta > 0) return { delta, status: 'ahead', label: '+' + delta + ' AHEAD' };

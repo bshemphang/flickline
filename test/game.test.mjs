@@ -41,6 +41,7 @@ import {
   duelTargetScore,
   flickDistance,
   flickVelocityPxPerSec,
+  ghostHitDelta,
   ghostStateAt,
   hasMeaningfulPointerMovement,
   isDecoyRoll,
@@ -560,6 +561,38 @@ check('synthetic bot pace profiles are deterministic and explicitly distinct fro
   assert.equal(ghostStateAt(pro, 60000).score, pro.score);
 });
 
+check('ghostHitDelta pays the score jump of each ghost event and nothing for bad indexes', () => {
+  const ghost = {
+    events: [
+      { tMs: 540, nx: 0.2, ny: 0.3, score: 105, kind: 'hit' },
+      { tMs: 1080, nx: 0.6, ny: 0.4, score: 360, kind: 'gold' },
+      { tMs: 1620, nx: 0.4, ny: 0.7, score: 660, kind: 'chain' },
+      { tMs: 2160, nx: 0.8, ny: 0.2, score: 510, kind: 'decoy' },
+    ],
+  };
+  assert.deepEqual(ghostHitDelta(ghost, 0), { delta: 105, kind: 'hit', score: 105 });
+  assert.deepEqual(ghostHitDelta(ghost, 1), { delta: 255, kind: 'gold', score: 360 });
+  assert.deepEqual(ghostHitDelta(ghost, 2), { delta: 300, kind: 'chain', score: 660 });
+  assert.deepEqual(ghostHitDelta(ghost, 3), { delta: -150, kind: 'decoy', score: 510 });
+  assert.equal(ghostHitDelta(ghost, -1), null);
+  assert.equal(ghostHitDelta(ghost, 4), null);
+  assert.equal(ghostHitDelta(null, 0), null);
+  const line = buildProGhost('classic');
+  const deltas = line.events.map((_, index) => ghostHitDelta(line, index).delta);
+  assert.ok(deltas.every((delta) => delta >= 0));
+  assert.equal(deltas.reduce((sum, delta) => sum + delta, 0), line.score);
+});
+
+check('ghost hits pop visibly: echo burst, floating points, reticle click', () => {
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.match(source, /ghostHitDelta\(activeGhost, gs\.eventIndex\)/);
+  assert.match(source, /addGhostHitFx\(curPos, hit\.kind\)/);
+  assert.match(source, /showPopup\(gx, gy, 'LINE ' \+ \(hit\.delta >= 0 \? '\+' : ''\) \+ hit\.delta, 'ghost'\)/);
+  assert.ok(css.includes('.popup.ghost'));
+  assert.ok(css.includes('.ghost-reticle.ghost-hit'));
+});
+
 check('reticle presets use shape names and all six static color choices are available', () => {
   assert.deepEqual(CROSSHAIR_PRESETS.map((preset) => preset.label), ['Cross', 'Dot', 'Cross + Dot', 'Ring + Dot', 'Small Cross']);
   assert.equal(CROSSHAIR_PRESETS.every((preset) => preset.shape && preset.defaultColor), true);
@@ -926,6 +959,15 @@ check('game viewport has one HUD, a focused start card, and modal-only history',
   assert.ok(html.includes('id="historyModal"'));
   assert.match(css, /\.shell\s*\{[^}]*height:\s*100dvh/s);
   assert.match(css, /html, body\s*\{[^}]*overflow:\s*hidden/s);
+});
+
+check('attract mode keeps mode, rival, duel and Customize on the start card', () => {
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  assert.doesNotMatch(css, /\.screen\.attract[^{]*\.start-controls/);
+  assert.doesNotMatch(css, /\.screen\.attract[^{]*\.customize-panel/);
+  assert.match(css, /\.screen\.attract \.howto, \.screen\.attract \.demo-row \{ display: none; \}/);
+  assert.match(source, /closest\('\.start-controls, #customizePanel'\)/);
 });
 
 check('spectator TV keeps distinct pace and #1 labels inside a fixed-height 16:9 layout', () => {

@@ -93,6 +93,8 @@ h1 {
   z-index: 3;
   pointer-events: none;
 }
+.ghost-reticle.ghost-hit { animation: ghostClick 180ms ease-out; }
+@keyframes ghostClick { 0% { transform: scale(1); } 40% { transform: scale(1.35); } 100% { transform: scale(1); } }
 .ghost-reticle span {
   position: absolute;
   left: 50%;
@@ -1101,12 +1103,10 @@ body.is-playing .game-hud { opacity: 1; }
 .arena.attracting .popup { opacity: 0.32; }
 .screen.attract { justify-content: center; padding: 14px; background: transparent; }
 .screen.attract .start-card { background: rgba(5, 12, 26, 0.97); }
-.screen.attract .howto, .screen.attract .demo-row,
-.screen.attract .start-controls .mode-switch,
-.screen.attract .start-controls .opponent-choice,
-.screen.attract .start-controls .ghost-toggle,
-.screen.attract .customize-panel { display: none; }
-.screen.attract .race-note { display: none; }
+/* Attract hides only the how-to text and the static target strip. Mode,
+   rival, duel and Customize stay on the start card so a walk-up player
+   can pick them before TAP TO PLAY. */
+.screen.attract .howto, .screen.attract .demo-row { display: none; }
 body.is-playing .history-trigger { display: none; }
 .booth .arena { height: auto; }
 @media (max-width: 700px) {
@@ -1192,9 +1192,11 @@ body.is-playing .history-trigger { display: none; }
   100% { opacity: 1; transform: scale(1); }
 }
 .popup.bot-steal { color: #e9d5ff; text-shadow: 0 2px 8px #581c87; }
+.popup.ghost { color: #e9d5ff; font-size: 20px; text-shadow: 0 2px 8px #581c87; }
 .popup.neutral { color: #e2e8f0; text-shadow: 0 2px 8px #020617; }
 @media (prefers-reduced-motion: reduce) {
   .duel-finisher { animation: none; }
+  .ghost-reticle.ghost-hit { animation: none; }
   .hp-track i { transition: none; }
 }
 @media (max-width: 700px) {

@@ -36,6 +36,7 @@ import {
   evaluateTempoCadence,
   flickDistance,
   flickVelocityPxPerSec,
+  ghostHitDelta,
   ghostStateAt,
   hasMeaningfulPointerMovement,
   isGoldRoll,
@@ -635,6 +636,19 @@ function startFxLoop() {
           if (lastGhostPos) {
             fxLines.push({ from: lastGhostPos, to: curPos, ghost: true, born: now, life: 420 });
           }
+          // Visible ghost-echo pop: the ghost only scores when its reticle
+          // is on a hit, with a violet burst and floating points at the
+          // exact spot, so the crowd sees how it earns every point.
+          const hit = ghostHitDelta(activeGhost, gs.eventIndex);
+          if (hit) {
+            addGhostHitFx(curPos, hit.kind);
+            showPopup(gx, gy, 'LINE ' + (hit.delta >= 0 ? '+' : '') + hit.delta, 'ghost');
+            if (ghostReticle && !reducedMotion) {
+              ghostReticle.classList.remove('ghost-hit');
+              void ghostReticle.offsetWidth;
+              ghostReticle.classList.add('ghost-hit');
+            }
+          }
           lastGhostPos = curPos;
           lastGhostEventIndex = gs.eventIndex;
         }
@@ -744,6 +758,29 @@ function addHitFx(from, to, isGold, isChain = false, isMilestone = false) {
       vx: Math.cos(angle) * dist,
       vy: Math.sin(angle) * dist,
       size: (isGold || isChain || isMilestone) ? 3.5 : 2.6,
+      color,
+      born: now,
+      life: 280,
+    });
+  }
+  startFxLoop();
+}
+
+function addGhostHitFx(to, kind) {
+  if (reducedMotion || !fxCanvas || !to) return;
+  const now = performance.now();
+  const color = kind === 'decoy' ? 'rgba(251, 113, 133, ALPHA)' : 'rgba(192, 132, 252, ALPHA)';
+  fxRings.push({ x: to.x, y: to.y, startR: 16, endR: 30, color: 'rgba(255, 255, 255, ALPHA)', born: now, life: 65 });
+  fxRings.push({ x: to.x, y: to.y, startR: 10, endR: 44, color, born: now, life: 320 });
+  for (let i = 0; i < 10; i++) {
+    const angle = (Math.PI * 2 * i) / 10 + (Math.random() - 0.5) * 0.35;
+    const dist = 40 + Math.random() * 20;
+    fxSparks.push({
+      x: to.x,
+      y: to.y,
+      vx: Math.cos(angle) * dist,
+      vy: Math.sin(angle) * dist,
+      size: 2.6,
       color,
       born: now,
       life: 280,
@@ -2347,8 +2384,8 @@ arena.addEventListener('pointerdown', (event) => {
 }, true);
 
 arena.addEventListener('pointerdown', (event) => {
-  // Don't hijack clicks on start-screen controls (mode switcher / ghost toggle).
-  if (event.target && event.target.closest && event.target.closest('.start-controls')) return;
+  // Don't hijack clicks on start-screen controls (mode switcher / ghost toggle / customize panel).
+  if (event.target && event.target.closest && event.target.closest('.start-controls, #customizePanel')) return;
   // Any touch on the arena during the demo starts a real round.
   if (attractActive) {
     startRound();
