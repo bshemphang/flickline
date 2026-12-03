@@ -593,7 +593,8 @@ check('ghost reticle dwells on each hit before flicking to the next', () => {
   assert.equal(ghostStateAt(ghost, 1100).nx, 0.2);
   assert.equal(ghostStateAt(ghost, 1100).ny, 0.3);
   assert.equal(ghostStateAt(ghost, 1100).score, 105);
-  const mid = ghostStateAt(ghost, 1500);
+  assert.equal(ghostStateAt(ghost, 1400).nx, 0.2);
+  const mid = ghostStateAt(ghost, 1600);
   assert.ok(mid.nx > 0.2 && mid.nx < 0.8);
   assert.equal(mid.score, 105);
   const late = ghostStateAt(ghost, 1900);

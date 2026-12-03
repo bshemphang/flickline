@@ -690,10 +690,10 @@ export function ghostStateAt(ghost, elapsedMs) {
       const b = events[i];
       const span = Math.max(1, b.tMs - a.tMs);
       const frac = (t - a.tMs) / span;
-      // Dwell on the hit for the first third of the gap, so the reticle,
+      // Dwell on the hit for the first half of the gap, so the reticle,
       // the burst and the points text sit on the same spot together, then
       // snappy ease-out flick motion to the next hit.
-      const dwell = 0.3;
+      const dwell = 0.5;
       const moveFrac = frac <= dwell ? 0 : (frac - dwell) / (1 - dwell);
       const eased = 1 - Math.pow(1 - moveFrac, 3);
       return {
