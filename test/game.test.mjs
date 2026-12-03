@@ -1182,4 +1182,28 @@ check('full round replay is recorded and exported as a WebM', () => {
   assert.equal(card.includes('flickline-highlight-'), false);
 });
 
+check('fullscreen holds: the later shell rule is edge to edge with a slim header', () => {
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('padding: 0;\n  display: flex;\n  flex-direction: column;\n  gap: 0;'));
+  assert.ok(css.includes('.top h1 { font-size: 30px; }'));
+  assert.equal(css.includes('clamp(12px, 2vw, 28px)'), false);
+  assert.equal(css.includes('clamp(34px, 4vw, 48px)'), false);
+});
+
+check('end screen initials grid is collapsed behind a summary so the actions fit', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('<details class="initials-picker">'));
+  assert.ok(html.includes('<summary>Pick letters A-Z</summary>'));
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.initials-picker summary'));
+});
+
+check('video export pauses the auto-reset and end screen use extends it', () => {
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  assert.ok(source.includes('Rendering full round clip - auto-reset paused.'));
+  assert.equal(source.includes('scheduleAutoReset(18000);'), false);
+  assert.ok(source.includes("endScreen.addEventListener('pointerdown', extendEndReset);"));
+  assert.ok(source.includes('scheduleAutoReset(15000)'));
+});
+
 console.log('passed: ' + passed + ' checks, 0 failed');

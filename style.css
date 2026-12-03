@@ -437,21 +437,21 @@ button.action-pill:hover { background: rgba(56, 189, 248, 0.16); color: #ffffff;
 .rank-B { background: linear-gradient(135deg, #6ee7b7, #059669); color: #022c22; }
 .rank-C { background: linear-gradient(135deg, #cbd5e1, #64748b); color: #0f172a; }
 .rank-D { background: #1e293b; color: #94a3b8; }
-.end-milestones { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; font-size: 14px; margin: 4px 0 8px; }
+.end-milestones { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; font-size: 14px; margin: 2px 0 6px; }
 .scout-panel {
   display: flex;
   align-items: center;
-  gap: 14px;
+  gap: 12px;
   background: rgba(16, 29, 53, 0.9);
   border: 1px solid #2b4166;
   border-radius: 14px;
-  padding: 10px 14px;
-  margin: 4px 0 8px;
+  padding: 8px 12px;
+  margin: 4px 0 6px;
   max-width: 580px;
   width: 100%;
   text-align: left;
 }
-.shot-map { width: 180px; height: 90px; border-radius: 8px; background: #071020; border: 1px solid #1e3252; flex-shrink: 0; }
+.shot-map { width: 160px; height: 80px; border-radius: 8px; background: #071020; border: 1px solid #1e3252; flex-shrink: 0; }
 .scout-card { flex: 1; min-width: 0; }
 .scout-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px; }
 .scout-badge { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; padding: 3px 8px; border-radius: 999px; background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
@@ -461,12 +461,15 @@ button.action-pill:hover { background: rgba(56, 189, 248, 0.16); color: #ffffff;
 .initials-title { font-weight: 700; color: #f4f7fb; margin: 6px 0 2px; font-size: 13px; }
 .initials-picked { font-size: 24px; letter-spacing: 6px; font-weight: 800; color: #facc15; margin: 2px 0 6px; }
 .initials-grid { display: flex; flex-wrap: wrap; gap: 5px; justify-content: center; max-width: 500px; }
-.end-board { width: min(560px, 100%); margin: 8px auto 2px; text-align: left; }
+.initials-picker { margin: 2px 0 6px; }
+.initials-picker summary { cursor: pointer; font-size: 13px; color: #7dd3fc; text-align: center; }
+.initials-picker .initials-grid { margin-top: 8px; }
+.end-board { width: min(560px, 100%); margin: 6px auto 2px; text-align: left; }
 .end-board h3 { margin: 0 0 6px; font-size: 15px; color: #e2e8f0; letter-spacing: 0.4px; }
 .end-board-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 3px; }
 .end-board-list li { font-size: 14px; color: #cbd5e1; padding: 4px 10px; border: 1px solid #263957; border-radius: 8px; background: rgba(22, 35, 58, 0.6); }
 .end-board-list li.you { border-color: #38bdf8; color: #ffffff; background: rgba(56, 189, 248, 0.14); }
-.initials-input { display: block; width: 180px; margin: 6px auto 10px; padding: 10px 12px; text-align: center; font-size: 20px; font-weight: 900; letter-spacing: 6px; text-transform: uppercase; color: #ffffff; background: #0b1528; border: 2px solid #38bdf8; border-radius: 12px; outline: none; }
+.initials-input { display: block; width: 180px; margin: 4px auto 6px; padding: 10px 12px; text-align: center; font-size: 20px; font-weight: 900; letter-spacing: 6px; text-transform: uppercase; color: #ffffff; background: #0b1528; border: 2px solid #38bdf8; border-radius: 12px; outline: none; }
 .initials-input:focus { border-color: #7dd3fc; box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.35); }
 .initials-input::placeholder { color: #475569; }
 button.letter { padding: 6px 0; width: 34px; font-size: 14px; border-radius: 8px; box-shadow: none; }
@@ -999,13 +1002,13 @@ body { min-height: 0; height: 100dvh; }
   max-width: none;
   height: 100dvh;
   margin: 0;
-  padding: clamp(8px, 1.4vh, 16px) clamp(12px, 2vw, 28px);
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: clamp(8px, 1.2vh, 14px);
+  gap: 0;
 }
 .top { flex: 0 0 auto; align-items: center; flex-wrap: nowrap; gap: 16px; }
-.top h1 { font-size: clamp(34px, 4vw, 48px); }
+.top h1 { font-size: 30px; }
 .top .eyebrow { margin-bottom: 2px; font-size: 10px; }
 .tag { margin-top: 3px; font-size: 12px; }
 .history-trigger { flex: 0 0 auto; }

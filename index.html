@@ -144,7 +144,10 @@
         <p class="initials-title">Your initials for the board (tap or type A-Z)</p>
         <p id="initialsPicked" class="initials-picked">_ _ _</p>
         <input id="initialsInput" class="initials-input" type="text" inputmode="text" autocomplete="off" maxlength="3" placeholder="TYPE ABC" aria-label="Type your initials">
-        <div id="initialsGrid" class="initials-grid"></div>
+        <details class="initials-picker">
+          <summary>Pick letters A-Z</summary>
+          <div id="initialsGrid" class="initials-grid"></div>
+        </details>
         <p id="initialsSaved" class="hint"></p>
         <p class="privacy-note">Your tag stays on this booth - nothing is uploaded unless you scan the QR.</p>
       </div>

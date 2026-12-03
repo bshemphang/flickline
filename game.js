@@ -2595,7 +2595,10 @@ if (videoBtn) {
     videoBtn.disabled = true;
     const origLabel = videoBtn.textContent;
     videoBtn.textContent = 'Rendering 0%...';
-    scheduleAutoReset(18000);
+    window.clearTimeout(resetId);
+    window.clearInterval(resetTickId);
+    if (resetHint) resetHint.textContent = 'Rendering full round clip - auto-reset paused.';
+    if (resetBarFill) resetBarFill.style.width = '100%';
     const result = await exportHighlightVideo(lastRoundCardData, (pct) => {
       videoBtn.textContent = 'Rendering ' + pct + '%...';
     });
@@ -2612,6 +2615,16 @@ if (replayMapBtn) {
   replayMapBtn.addEventListener('click', () => {
     replayShotMap();
   });
+}
+
+// Any touch on the end screen means the player is still using it, so the
+// walk-away reset waits instead of stealing the screen mid scroll or mid click.
+const extendEndReset = () => {
+  if (!playing && endScreen && !endScreen.classList.contains('hidden')) scheduleAutoReset(15000);
+};
+if (endScreen) {
+  endScreen.addEventListener('pointerdown', extendEndReset);
+  endScreen.addEventListener('wheel', extendEndReset, { passive: true });
 }
 
 startBtn.addEventListener('click', startRound);
