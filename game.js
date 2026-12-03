@@ -527,7 +527,7 @@ function updatePlayStyleLabel() {
       btn.disabled = playing;
     });
   }
-  if (opponentSelect) opponentSelect.disabled = playing || playStyle !== 'race';
+  if (opponentSelect) opponentSelect.disabled = playing || playStyle === 'solo';
 }
 
 function syncModeControls() {
@@ -542,7 +542,7 @@ function syncModeControls() {
   const selectedMode = modeConfig(duelMode ? 'vs' : currentMode);
   if (startBtn) startBtn.textContent = 'TAP TO PLAY - ' + selectedMode.seconds + ' SECONDS';
   if (modeNote) modeNote.textContent = duelMode
-    ? 'Shared targets · first click scores and damages the rival · highest HP at 0:00 wins.'
+    ? 'Shared targets · first click scores and damages the rival · Rival sets the bot · highest HP at 0:00 wins.'
     : (playStyle === 'solo'
       ? 'Just you, the targets, and the clock. Top the local board.'
       : (opponentId === 'casual'
@@ -1487,7 +1487,7 @@ function activeTargetPositions(excludedElements = []) {
 }
 
 function duelBotProfile() {
-  const profileId = opponentId === 'line' ? 'medium' : (opponentId === 'hard' ? 'pro' : opponentId);
+  const profileId = opponentId === 'line' ? 'medium' : (opponentId === 'casual' ? 'easy' : (opponentId === 'hard' ? 'pro' : opponentId));
   const profile = BOT_DIFFICULTIES[profileId] || BOT_DIFFICULTIES.medium;
   const labels = { easy: 'ROOKIE', medium: 'RIVAL', pro: 'PRO TEMPO' };
   return { ...profile, label: labels[profileId] || profile.label };
@@ -2897,6 +2897,8 @@ if (opShakeBtn) {
 
 const opResetSelect = document.getElementById('opResetSelect');
 if (opResetSelect) {
+  opResetSelect.value = '0';
+  operatorResetMs = 0;
   opResetSelect.addEventListener('change', () => {
     operatorResetMs = Number(opResetSelect.value) || 0;
     const statusEl = document.getElementById('opStatus');

@@ -281,6 +281,9 @@ button.ch-swatch.active {
 .screen h2 { font-size: 30px; margin: 0 0 8px; }
 .screen p { max-width: 540px; color: #cbd5e1; line-height: 1.5; margin: 4px 0; }
 .mode-switch { display: inline-flex; gap: 8px; padding: 6px; background: #101d35; border: 1px solid #2b4166; border-radius: 999px; margin: 10px 0 14px; }
+.play-style-group { flex-basis: 100%; display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.play-style-group .mode-switch { margin: 0; }
+.controls-label { font-size: 11px; letter-spacing: 0.12em; text-transform: uppercase; color: #94a3b8; font-weight: 800; }
 button.mode-btn, button.style-btn { background: transparent; color: #94a3b8; border: 0; border-radius: 999px; padding: 12px 20px; font-size: 15px; font-weight: 700; cursor: pointer; transition: background 0.15s ease, color 0.15s ease; }
 button.mode-btn:hover, button.style-btn:hover { color: #f4f7fb; background: rgba(56, 189, 248, 0.14); }
 button.mode-btn.active, button.style-btn.active { background: #38bdf8; color: #06253b; }
@@ -1059,7 +1062,7 @@ body.is-playing .game-hud { opacity: 1; }
   .screen#endScreen #initialsBox,
   .screen#endScreen .benchmark-box,
   .screen#endScreen .scout-panel { width: 100%; max-width: none; }
-  .screen#endScreen .end-actions { justify-content: flex-start; }
+  .screen#endScreen .end-actions { grid-column: 1 / -1; justify-content: center; }
   .screen#endScreen #resetWrap { align-self: center; }
 }
 .screen#endScreen.hidden { display: none; }
@@ -1068,6 +1071,7 @@ body.is-playing .game-hud { opacity: 1; }
    shrink. Home and Play again stay visible. */
 @media (max-height: 900px) {
   .screen#endScreen #benchDetail { display: none; }
+  .screen#endScreen .privacy-note { display: none; }
   .screen#endScreen .benchmark-box { padding: 8px 12px; }
   .screen#endScreen .scout-panel { padding: 8px 10px; gap: 10px; margin: 2px 0 4px; }
   .screen#endScreen #qrCanvas { width: 96px; height: 96px; }

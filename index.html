@@ -66,10 +66,13 @@
               <option value="pro">Pro Tempo · synthetic</option>
             </select>
           </label>
-          <div id="playStyleSwitch" class="mode-switch play-style-switch" role="group" aria-label="Play style">
-            <button type="button" class="style-btn" data-style="solo" aria-pressed="false">Solo</button>
-            <button type="button" class="style-btn active" data-style="race" aria-pressed="true">VS Bot · Pace</button>
-            <button type="button" class="style-btn" data-style="duel" aria-pressed="false">VS Duel</button>
+          <div class="play-style-group">
+            <span class="controls-label">Game mode</span>
+            <div id="playStyleSwitch" class="mode-switch play-style-switch" role="group" aria-label="Play style">
+              <button type="button" class="style-btn" data-style="solo" aria-pressed="false">Solo</button>
+              <button type="button" class="style-btn active" data-style="race" aria-pressed="true">VS Bot · Pace</button>
+              <button type="button" class="style-btn" data-style="duel" aria-pressed="false">VS Duel</button>
+            </div>
           </div>
         </div>
         <p id="modeNote" class="race-note">Race the pace ghost. Highest score when the clock ends wins.</p>

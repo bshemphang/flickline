@@ -227,9 +227,9 @@ check('ramp has three phases, targets shrink and speed up', () => {
   assert.equal(early.phase, 1);
   assert.equal(mid.phase, 2);
   assert.equal(late.phase, 3);
-  assert.deepEqual([early.sizePx, early.lifetimeMs, early.spawnMs], [64, 1100, 650]);
-  assert.deepEqual([mid.sizePx, mid.lifetimeMs, mid.spawnMs], [56, 950, 580]);
-  assert.deepEqual([late.sizePx, late.lifetimeMs, late.spawnMs], [48, 850, 500]);
+  assert.deepEqual([early.sizePx, early.lifetimeMs, early.spawnMs], [64, 1200, 650]);
+  assert.deepEqual([mid.sizePx, mid.lifetimeMs, mid.spawnMs], [60, 1150, 600]);
+  assert.deepEqual([late.sizePx, late.lifetimeMs, late.spawnMs], [56, 1050, 550]);
   assert.ok(early.sizePx > mid.sizePx && mid.sizePx > late.sizePx);
   assert.ok(early.lifetimeMs > mid.lifetimeMs && mid.lifetimeMs > late.lifetimeMs);
   assert.ok(early.spawnMs > mid.spawnMs && mid.spawnMs > late.spawnMs);
@@ -505,9 +505,9 @@ check('blitz mode is 30 seconds and starts at phase 2 speed before phase 3', () 
   const firstHalf = rampForElapsed(5, 'blitz');
   const secondHalf = rampForElapsed(20, 'blitz');
   assert.equal(firstHalf.phase, 2);
-  assert.equal(firstHalf.sizePx, 52);
+  assert.equal(firstHalf.sizePx, 56);
   assert.equal(secondHalf.phase, 3);
-  assert.equal(secondHalf.sizePx, 40);
+  assert.equal(secondHalf.sizePx, 48);
   assert.ok(secondHalf.spawnMs < firstHalf.spawnMs);
 });
 
@@ -1232,7 +1232,7 @@ check('play style picker offers Solo, VS Bot Pace and VS Duel as one choice', ()
   assert.ok(source.includes('function setPlayStyle(style)'));
   assert.ok(source.includes("ghostEnabled = playStyle === 'race';"));
   assert.ok(source.includes("duelMode = playStyle === 'duel';"));
-  assert.ok(source.includes("if (opponentSelect) opponentSelect.disabled = playing || playStyle !== 'race';"));
+  assert.ok(source.includes("if (opponentSelect) opponentSelect.disabled = playing || playStyle === 'solo';"));
 });
 
 check('header is a single slim row, title plus eyebrow plus tag on one line', () => {
@@ -1336,6 +1336,45 @@ check('mode controls are bigger and the start card has room', () => {
   assert.ok(css.includes('width: min(880px, 100%);'));
   assert.ok(css.includes('padding: 12px 20px; font-size: 15px;'));
   assert.ok(css.includes('padding: 12px 18px;'));
+});
+
+check('no walk-away timer by default, Home and Play again are the way back', () => {
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  assert.ok(source.includes("opResetSelect.value = '0';"));
+  assert.ok(source.includes('operatorResetMs = 0;'));
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('id="homeBtn"'));
+  assert.ok(html.includes('>Home</button>'));
+  assert.ok(html.includes('id="againBtn"'));
+  assert.ok(source.includes("homeBtn.addEventListener('click', instantResetToAttract)"));
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.screen#endScreen .end-actions { grid-column: 1 / -1; justify-content: center; }'));
+  assert.ok(css.includes('.screen#endScreen .privacy-note { display: none; }'));
+});
+
+check('game mode is a labelled section, not a buried toggle', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  assert.ok(html.includes('class="play-style-group"'));
+  assert.ok(html.includes('<span class="controls-label">Game mode</span>'));
+  assert.ok(html.includes('data-style="solo"'));
+  assert.ok(html.includes('data-style="race"'));
+  assert.ok(html.includes('data-style="duel"'));
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.play-style-group { flex-basis: 100%;'));
+  assert.ok(css.includes('.controls-label {'));
+});
+
+check('duel bot defaults to Rookie when the rival is Casual Line', () => {
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  assert.ok(source.includes("opponentId === 'casual' ? 'easy'"));
+});
+
+check('late round targets stay hittable for a casual player', () => {
+  const late = rampForElapsed(50);
+  assert.ok(late.lifetimeMs >= 1000);
+  assert.ok(late.sizePx >= 56);
+  const blitzLate = rampForElapsed(20, 'blitz');
+  assert.ok(blitzLate.lifetimeMs >= 900);
 });
 
 console.log('passed: ' + passed + ' checks, 0 failed');

@@ -113,12 +113,15 @@ export function flickDistance(from, to) {
 
 // Difficulty ramp, three phases across the 60 second round. Late round
 // targets are smaller, live shorter, and spawn faster. v0.5 hardened
-// phases 2 and 3 (52px/850ms/520ms, then 40px/700ms/400ms) so the late
-// round separates skilled players from average ones. That hardening made
-// phases 2 and 3 unplayable for a casual pace race player, so Dec 4
-// softens them (56px/950ms/580ms, then 48px/850ms/500ms): the round
-// still speeds up, but the targets stay hittable to the end. Phase 1 is
-// unchanged, so a first time player gets a friendly opening 20 seconds.
+// phases 2 and 3 so the late round separates skilled players from
+// average ones. That hardening made phases 2 and 3 unplayable for a
+// casual pace race player, so Dec 4 softens them twice: first to
+// 56px/950ms/580ms then 48px/850ms/500ms, then again to 60px/1150ms/700ms
+// and 56px/1050ms/600ms, with phase 1 lifted to 1200ms. The round still
+// speeds up, but the targets stay hittable to the end for a first time
+// player. Blitz gets the same treatment (56px/1000ms/600ms, then
+// 48px/900ms/500ms) so a 30 second round never drops below a full
+// second of target life.
 export function rampForElapsed(elapsedSeconds, modeId = 'classic') {
   if (modeId === 'easy') {
     if (elapsedSeconds < 15) return { phase: 1, sizePx: 72, lifetimeMs: 1600, spawnMs: 900, maxTargets: 2 };
@@ -126,12 +129,12 @@ export function rampForElapsed(elapsedSeconds, modeId = 'classic') {
     return { phase: 3, sizePx: 52, lifetimeMs: 1100, spawnMs: 650, maxTargets: 3 };
   }
   if (modeId === 'blitz') {
-    if (elapsedSeconds < 15) return { phase: 2, sizePx: 52, lifetimeMs: 850, spawnMs: 500 };
-    return { phase: 3, sizePx: 40, lifetimeMs: 680, spawnMs: 380 };
+    if (elapsedSeconds < 15) return { phase: 2, sizePx: 56, lifetimeMs: 1000, spawnMs: 600 };
+    return { phase: 3, sizePx: 48, lifetimeMs: 900, spawnMs: 500 };
   }
-  if (elapsedSeconds < 20) return { phase: 1, sizePx: 64, lifetimeMs: 1100, spawnMs: 650 };
-  if (elapsedSeconds < 40) return { phase: 2, sizePx: 56, lifetimeMs: 950, spawnMs: 580 };
-  return { phase: 3, sizePx: 48, lifetimeMs: 850, spawnMs: 500 };
+  if (elapsedSeconds < 20) return { phase: 1, sizePx: 64, lifetimeMs: 1200, spawnMs: 650 };
+  if (elapsedSeconds < 40) return { phase: 2, sizePx: 60, lifetimeMs: 1150, spawnMs: 600 };
+  return { phase: 3, sizePx: 56, lifetimeMs: 1050, spawnMs: 550 };
 }
 
 export function chainSpawnWindow(spawnCount, elapsedSeconds, modeId = 'classic') {
