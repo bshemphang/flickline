@@ -430,6 +430,7 @@ button.action-pill:hover { background: rgba(56, 189, 248, 0.16); color: #ffffff;
 .scout-panel {
   display: flex;
   align-items: center;
+  flex-wrap: wrap;
   gap: 12px;
   background: rgba(16, 29, 53, 0.9);
   border: 1px solid #2b4166;
@@ -441,7 +442,7 @@ button.action-pill:hover { background: rgba(56, 189, 248, 0.16); color: #ffffff;
   text-align: left;
 }
 .shot-map { width: 160px; height: 80px; border-radius: 8px; background: #071020; border: 1px solid #1e3252; flex-shrink: 0; }
-.scout-card { flex: 1; min-width: 0; }
+.scout-card { flex: 1; min-width: 240px; }
 .scout-top { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin-bottom: 3px; }
 .scout-badge { font-size: 10px; font-weight: 800; letter-spacing: 0.8px; padding: 3px 8px; border-radius: 999px; background: rgba(56, 189, 248, 0.18); color: #7dd3fc; border: 1px solid rgba(56, 189, 248, 0.35); }
 .scout-top strong { font-size: 16px; color: #f8fafc; }
@@ -1045,7 +1046,7 @@ body.is-playing .game-hud { opacity: 1; }
 .ghost-score-hud:not(.hidden) + .sound-hud { margin-left: 0; }
 .sr-only { position: absolute !important; width: 1px !important; height: 1px !important; padding: 0 !important; margin: -1px !important; overflow: hidden !important; clip: rect(0, 0, 0, 0) !important; white-space: nowrap !important; border: 0 !important; }
 .screen { overflow: hidden; padding: 14px; background: rgba(3, 9, 20, 0.9); backdrop-filter: blur(8px); }
-.screen#endScreen { overflow: hidden; justify-content: flex-start; }
+.screen#endScreen { overflow-y: auto; justify-content: flex-start; }
 @media (min-width: 900px) {
   .screen#endScreen:not(.hidden) {
     display: grid;
@@ -1057,6 +1058,9 @@ body.is-playing .game-hud { opacity: 1; }
     max-width: 1180px;
     margin: 0 auto;
   }
+  /* Wide screens use the two column grid, so the end screen fits with no
+     scrollbar at all. Narrow screens keep scrolling (see the base rule). */
+  .screen#endScreen { overflow: hidden; }
   .screen#endScreen .end-header { grid-column: 1 / -1; }
   .screen#endScreen .end-board,
   .screen#endScreen #initialsBox,
@@ -1071,6 +1075,8 @@ body.is-playing .game-hud { opacity: 1; }
    shrink. Home and Play again stay visible. */
 @media (max-height: 900px) {
   .screen#endScreen #benchDetail { display: none; }
+  .screen#endScreen .shot-map { display: none; }
+  .screen#endScreen .qr-meta { display: none; }
   .screen#endScreen .privacy-note { display: none; }
   .screen#endScreen .benchmark-box { padding: 8px 12px; }
   .screen#endScreen .scout-panel { padding: 8px 10px; gap: 10px; margin: 2px 0 4px; }

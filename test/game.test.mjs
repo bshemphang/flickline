@@ -1216,8 +1216,18 @@ check('end screen waits for the player: Home and Play again buttons, no auto-res
   assert.ok(source.includes('let operatorResetMs = 0;'));
   assert.equal(source.includes('scheduleAutoReset(operatorResetMs || 12000);'), false);
   assert.ok(source.includes("if (resetWrap) resetWrap.classList.add('hidden');"));
+  // Wide screens use the grid and never scroll; narrow screens keep scrolling.
+  assert.ok(css.includes('.screen#endScreen { overflow-y: auto;'));
   assert.ok(css.includes('.screen#endScreen { overflow: hidden;'));
   assert.ok(css.includes('@media (max-height: 900px)'));
+});
+
+check('scout panel never crushes its text: card keeps 240px and the QR wraps', () => {
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.scout-card { flex: 1; min-width: 240px; }'));
+  assert.ok(css.includes('flex-wrap: wrap;'));
+  assert.ok(css.includes('.screen#endScreen .shot-map { display: none; }'));
+  assert.ok(css.includes('.screen#endScreen .qr-meta { display: none; }'));
 });
 
 check('play style picker offers Solo, VS Bot Pace and VS Duel as one choice', () => {
