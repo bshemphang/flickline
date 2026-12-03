@@ -228,8 +228,8 @@ check('ramp has three phases, targets shrink and speed up', () => {
   assert.equal(mid.phase, 2);
   assert.equal(late.phase, 3);
   assert.deepEqual([early.sizePx, early.lifetimeMs, early.spawnMs], [64, 1100, 650]);
-  assert.deepEqual([mid.sizePx, mid.lifetimeMs, mid.spawnMs], [52, 850, 520]);
-  assert.deepEqual([late.sizePx, late.lifetimeMs, late.spawnMs], [40, 700, 400]);
+  assert.deepEqual([mid.sizePx, mid.lifetimeMs, mid.spawnMs], [56, 950, 580]);
+  assert.deepEqual([late.sizePx, late.lifetimeMs, late.spawnMs], [48, 850, 500]);
   assert.ok(early.sizePx > mid.sizePx && mid.sizePx > late.sizePx);
   assert.ok(early.lifetimeMs > mid.lifetimeMs && mid.lifetimeMs > late.lifetimeMs);
   assert.ok(early.spawnMs > mid.spawnMs && mid.spawnMs > late.spawnMs);
@@ -1205,6 +1205,34 @@ check('video export pauses the auto-reset and end screen use extends it', () => 
   assert.equal(source.includes('scheduleAutoReset(18000);'), false);
   assert.ok(source.includes("endScreen.addEventListener('pointerdown', extendEndReset);"));
   assert.ok(source.includes('scheduleAutoReset(15000)'));
+});
+
+check('end screen waits for the player: Home and Play again buttons, no auto-reset by default', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(html.includes('<button id="homeBtn" type="button" class="quiet action-pill">Home</button>'));
+  assert.ok(source.includes("if (homeBtn) homeBtn.addEventListener('click', instantResetToAttract);"));
+  assert.ok(source.includes('let operatorResetMs = 0;'));
+  assert.equal(source.includes('scheduleAutoReset(operatorResetMs || 12000);'), false);
+  assert.ok(source.includes("if (resetWrap) resetWrap.classList.add('hidden');"));
+  assert.ok(css.includes('.screen#endScreen { overflow: hidden;'));
+  assert.ok(css.includes('@media (max-height: 900px)'));
+});
+
+check('play style picker offers Solo, VS Bot Pace and VS Duel as one choice', () => {
+  const html = fs.readFileSync(new URL('../index.html', import.meta.url), 'utf8');
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  assert.ok(html.includes('id="playStyleSwitch"'));
+  assert.ok(html.includes('data-style="solo"'));
+  assert.ok(html.includes('data-style="race"'));
+  assert.ok(html.includes('data-style="duel"'));
+  assert.equal(html.includes('id="ghostToggleBtn"'), false);
+  assert.equal(html.includes('id="duelToggleBtn"'), false);
+  assert.ok(source.includes('function setPlayStyle(style)'));
+  assert.ok(source.includes("ghostEnabled = playStyle === 'race';"));
+  assert.ok(source.includes("duelMode = playStyle === 'duel';"));
+  assert.ok(source.includes("if (opponentSelect) opponentSelect.disabled = playing || playStyle !== 'race';"));
 });
 
 check('header is a single slim row, title plus eyebrow plus tag on one line', () => {

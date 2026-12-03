@@ -66,8 +66,11 @@
               <option value="pro">Pro Tempo · synthetic</option>
             </select>
           </label>
-          <button id="ghostToggleBtn" type="button" class="ghost-toggle active" aria-pressed="true">Race: On</button>
-          <button id="duelToggleBtn" type="button" class="ghost-toggle" aria-pressed="false">VS Duel: Off</button>
+          <div id="playStyleSwitch" class="mode-switch play-style-switch" role="group" aria-label="Play style">
+            <button type="button" class="style-btn" data-style="solo" aria-pressed="false">Solo</button>
+            <button type="button" class="style-btn active" data-style="race" aria-pressed="true">VS Bot · Pace</button>
+            <button type="button" class="style-btn" data-style="duel" aria-pressed="false">VS Duel</button>
+          </div>
         </div>
         <p id="modeNote" class="race-note">Race the pace ghost. Highest score when the clock ends wins.</p>
         <div class="demo-row" aria-label="Target key">
@@ -182,6 +185,7 @@
       </div>
       <div class="end-actions">
         <button id="againBtn" type="button">TAP TO PLAY AGAIN</button>
+        <button id="homeBtn" type="button" class="quiet action-pill">Home</button>
         <button id="cardBtn" type="button" class="quiet action-pill">Share / Save 9:16 Card (PNG)</button>
         <button id="videoBtn" type="button" class="quiet action-pill">Export Full Round Clip (.webm)</button>
         <button id="replayMapBtn" type="button" class="quiet action-pill">Replay Shot Map</button>
@@ -252,10 +256,10 @@
     <div class="op-row">
       <label for="opResetSelect">Walk-away auto-reset:</label>
       <select id="opResetSelect">
-        <option value="12000" selected>12 seconds (Booth default)</option>
+        <option value="12000">12 seconds (Booth default)</option>
         <option value="15000">15 seconds</option>
         <option value="10000">10 seconds</option>
-        <option value="0">Off (Manual reset)</option>
+        <option value="0" selected>Off (Manual reset)</option>
       </select>
     </div>
     <div class="op-actions">

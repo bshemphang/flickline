@@ -114,8 +114,11 @@ export function flickDistance(from, to) {
 // Difficulty ramp, three phases across the 60 second round. Late round
 // targets are smaller, live shorter, and spawn faster. v0.5 hardened
 // phases 2 and 3 (52px/850ms/520ms, then 40px/700ms/400ms) so the late
-// round separates skilled players from average ones. Phase 1 is unchanged
-// so a first time player gets a friendly opening 20 seconds.
+// round separates skilled players from average ones. That hardening made
+// phases 2 and 3 unplayable for a casual pace race player, so Dec 4
+// softens them (56px/950ms/580ms, then 48px/850ms/500ms): the round
+// still speeds up, but the targets stay hittable to the end. Phase 1 is
+// unchanged, so a first time player gets a friendly opening 20 seconds.
 export function rampForElapsed(elapsedSeconds, modeId = 'classic') {
   if (modeId === 'easy') {
     if (elapsedSeconds < 15) return { phase: 1, sizePx: 72, lifetimeMs: 1600, spawnMs: 900, maxTargets: 2 };
@@ -127,8 +130,8 @@ export function rampForElapsed(elapsedSeconds, modeId = 'classic') {
     return { phase: 3, sizePx: 40, lifetimeMs: 680, spawnMs: 380 };
   }
   if (elapsedSeconds < 20) return { phase: 1, sizePx: 64, lifetimeMs: 1100, spawnMs: 650 };
-  if (elapsedSeconds < 40) return { phase: 2, sizePx: 52, lifetimeMs: 850, spawnMs: 520 };
-  return { phase: 3, sizePx: 40, lifetimeMs: 700, spawnMs: 400 };
+  if (elapsedSeconds < 40) return { phase: 2, sizePx: 56, lifetimeMs: 950, spawnMs: 580 };
+  return { phase: 3, sizePx: 48, lifetimeMs: 850, spawnMs: 500 };
 }
 
 export function chainSpawnWindow(spawnCount, elapsedSeconds, modeId = 'classic') {

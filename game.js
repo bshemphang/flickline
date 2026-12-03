@@ -87,6 +87,7 @@ const GUEST_COUNTER_KEY = 'flickline-guest-counter-v1';
 const GHOST_KEY = 'flickline-ghost-v1';
 const OPPONENT_KEY = 'flickline-opponent-v2';
 const DUEL_MODE_KEY = 'flickline-duel-mode-v1';
+const PLAY_STYLE_KEY = 'flickline-play-style-v1';
 const LIVE_KEY = 'flickline-live-v1';
 const PB_KEY = 'flickline-pb-v1';
 const boothChannel = typeof BroadcastChannel !== 'undefined' ? new BroadcastChannel('flickline-booth') : null;
@@ -125,6 +126,7 @@ const startScreen = document.getElementById('startScreen');
 const endScreen = document.getElementById('endScreen');
 const startBtn = document.getElementById('startBtn');
 const againBtn = document.getElementById('againBtn');
+const homeBtn = document.getElementById('homeBtn');
 const clearBtn = document.getElementById('clearBtn');
 const boardList = document.getElementById('boardList');
 const historyBtn = document.getElementById('historyBtn');
@@ -144,8 +146,7 @@ const fxCanvas = document.getElementById('fxCanvas');
 const shotMapCanvas = document.getElementById('shotMap');
 const startHeading = document.getElementById('startHeading');
 const modeSwitch = document.getElementById('modeSwitch');
-const ghostToggleBtn = document.getElementById('ghostToggleBtn');
-const duelToggleBtn = document.getElementById('duelToggleBtn');
+const playStyleSwitch = document.getElementById('playStyleSwitch');
 const duelHud = document.getElementById('duelHud');
 const duelFinisher = document.getElementById('duelFinisher');
 const duelFinisherText = document.getElementById('duelFinisherText');
@@ -168,6 +169,7 @@ const videoBtn = document.getElementById('videoBtn');
 const replayMapBtn = document.getElementById('replayMapBtn');
 const resetHint = document.getElementById('resetHint');
 const resetBarFill = document.getElementById('resetBarFill');
+const resetWrap = document.getElementById('resetWrap');
 const cbBtn = document.getElementById('cbBtn');
 const brandTitle = document.getElementById('brandTitle');
 const qrCanvas = document.getElementById('qrCanvas');
@@ -428,9 +430,12 @@ function renderRounds() {
 
 let round = newRound();
 let currentMode = 'classic';
-let ghostEnabled = true;
+// One play style picker drives the old ghost and duel toggles: solo is
+// just you and the clock, race is the pace ghost, duel is the HP duel.
+const storedPlayStyle = localStorage.getItem(PLAY_STYLE_KEY);
 let duelMode = localStorage.getItem(DUEL_MODE_KEY) === '1';
-let ghostEnabledBeforeDuel = ghostEnabled;
+let playStyle = duelMode ? 'duel' : (['solo', 'race', 'duel'].includes(storedPlayStyle) ? storedPlayStyle : 'race');
+let ghostEnabled = playStyle === 'race';
 let duelState = createDuelState();
 let duelBotRound = newRound();
 let duelTargets = new Set();
@@ -457,7 +462,10 @@ let timerId = 0;
 let spawnId = 0;
 let resetId = 0;
 let resetTickId = 0;
-let operatorResetMs = 12000;
+// Walk-away auto-reset is off by default: the end screen waits for the
+// player to tap Home or Play again. Booth staff can turn it back on in
+// the operator panel (Ctrl+Shift+O) if the booth needs it.
+let operatorResetMs = 0;
 let lastPlayerInputAt = 0;
 let lastActivityPointer = null;
 let kioskLocked = false;
@@ -510,20 +518,16 @@ function saveGhostForMode(modeId, ghostObj) {
   localStorage.setItem(GHOST_KEY, JSON.stringify(all));
 }
 
-function updateGhostToggleLabel() {
-  if (!ghostToggleBtn) return;
-  const paceRaceActive = ghostEnabled && !duelMode;
-  ghostToggleBtn.classList.toggle('active', paceRaceActive);
-  ghostToggleBtn.setAttribute('aria-pressed', String(paceRaceActive));
-  ghostToggleBtn.textContent = paceRaceActive ? 'Pace Race: On' : 'Pace Race: Off';
-  ghostToggleBtn.disabled = playing || duelMode;
-  if (duelToggleBtn) {
-    duelToggleBtn.classList.toggle('active', duelMode);
-    duelToggleBtn.setAttribute('aria-pressed', String(duelMode));
-    duelToggleBtn.textContent = duelMode ? 'VS Duel: On' : 'VS Duel: Off';
-    duelToggleBtn.disabled = playing;
+function updatePlayStyleLabel() {
+  if (playStyleSwitch) {
+    playStyleSwitch.querySelectorAll('.style-btn').forEach((btn) => {
+      const active = btn.dataset.style === playStyle;
+      btn.classList.toggle('active', active);
+      btn.setAttribute('aria-pressed', String(active));
+      btn.disabled = playing;
+    });
   }
-  if (opponentSelect) opponentSelect.disabled = playing;
+  if (opponentSelect) opponentSelect.disabled = playing || playStyle !== 'race';
 }
 
 function syncModeControls() {
@@ -539,18 +543,24 @@ function syncModeControls() {
   if (startBtn) startBtn.textContent = 'TAP TO PLAY - ' + selectedMode.seconds + ' SECONDS';
   if (modeNote) modeNote.textContent = duelMode
     ? 'Shared targets · first click scores and damages the rival · highest HP at 0:00 wins.'
-    : (opponentId === 'casual'
-      ? 'Race the casual line. A relaxed pace, built for first-time players.'
-      : 'Race the pace ghost. Highest score when the clock ends wins.');
+    : (playStyle === 'solo'
+      ? 'Just you, the targets, and the clock. Top the local board.'
+      : (opponentId === 'casual'
+        ? 'Race the casual line. A relaxed pace, built for first-time players.'
+        : 'Race the pace ghost. Highest score when the clock ends wins.'));
 }
 
-function setDuelMode(enabled) {
+function setPlayStyle(style) {
   if (playing) return;
-  duelMode = Boolean(enabled);
+  if (!['solo', 'race', 'duel'].includes(style)) return;
+  playStyle = style;
+  localStorage.setItem(PLAY_STYLE_KEY, playStyle);
+  ghostEnabled = playStyle === 'race';
+  duelMode = playStyle === 'duel';
   if (duelMode) currentMode = 'classic';
   localStorage.setItem(DUEL_MODE_KEY, duelMode ? '1' : '0');
   syncModeControls();
-  updateGhostToggleLabel();
+  updatePlayStyleLabel();
   updateAttractLine();
   timeEl.textContent = String(modeConfig(duelMode ? 'vs' : currentMode).seconds);
   currentPhase = rampForElapsed(0, currentMode).phase;
@@ -944,10 +954,10 @@ function scheduleAutoReset(delayMs = operatorResetMs) {
   window.clearInterval(resetTickId);
   const effectiveMs = operatorResetMs === 0 ? 0 : delayMs;
   if (!effectiveMs || effectiveMs <= 0) {
-    if (resetHint) resetHint.textContent = 'Walk-away auto-reset is Off (Operator panel). Press Play again when ready.';
-    if (resetBarFill) resetBarFill.style.width = '100%';
+    if (resetWrap) resetWrap.classList.add('hidden');
     return;
   }
+  if (resetWrap) resetWrap.classList.remove('hidden');
   const deadline = performance.now() + effectiveMs;
   const updateCountdown = () => {
     const remMs = Math.max(0, deadline - performance.now());
@@ -1205,7 +1215,7 @@ function instantResetToAttract() {
 }
 
 // Arcade initials picker, tap or click: A to Z plus a back key. Picking the
-// third letter saves at once, so it fits inside the 8 second auto reset.
+// third letter saves at once.
 const initialsGrid = document.getElementById('initialsGrid');
 const initialsPickedEl = document.getElementById('initialsPicked');
 const initialsSavedEl = document.getElementById('initialsSaved');
@@ -1253,7 +1263,7 @@ function saveInitials() {
     const g = getGhostForMode(currentMode);
     if (g && !g.isPro) {
       saveGhostForMode(currentMode, { ...g, name: pickedInitials, label: pickedInitials + ' (Booth Champ)' });
-      updateGhostToggleLabel();
+      updatePlayStyleLabel();
     }
   }
   if (initialsSavedEl) initialsSavedEl.textContent = 'Saved as ' + pickedInitials + ' on the board.';
@@ -2139,7 +2149,7 @@ function endRound() {
         isPro: false,
         events: playerGhostEvents.slice(0, 260),
       });
-      updateGhostToggleLabel();
+      updatePlayStyleLabel();
     } else if (finalDelta.delta === 0) {
       ghostVerdictText = 'DEAD HEAT WITH ' + activeGhost.name + ' (' + finalGhostScore.toLocaleString() + ' PTS)!';
     } else if (finalDelta.delta > 0) {
@@ -2255,15 +2265,15 @@ function endRound() {
     duelWinner: duelMode ? duelState.winner : null,
     botDifficulty: duelMode ? duelBotProfile().label : null,
   }, true);
-  scheduleAutoReset(operatorResetMs || 12000);
+  scheduleAutoReset(operatorResetMs);
 }
 
 function startRound() {
   if (playing) return;
   sound.resume();
   stopAttract();
-  // A fast player can hit Play again inside the 8 second auto reset
-  // window. Kill that pending reset, or it fires mid round and drops
+  // A fast player can hit Play again while a walk-away reset is pending.
+  // Kill that pending reset, or it fires mid round and drops
   // the start screen over the live arena, swallowing every click.
   window.clearTimeout(resetId);
   window.clearInterval(resetTickId);
@@ -2530,7 +2540,7 @@ if (modeSwitch) {
         renderStats();
         renderBoard();
       }
-      updateGhostToggleLabel();
+      updatePlayStyleLabel();
       renderBoard();
       renderRounds();
       broadcastLiveState({ status: 'attract', mode: recordModeId(), score: attractScore, combo: attractCombo, timeLeft: cfg.seconds }, true);
@@ -2544,23 +2554,17 @@ if (opponentSelect) {
     if (playing) return;
     opponentId = ['line', 'casual', 'easy', 'medium', 'pro'].includes(event.target.value) ? event.target.value : 'casual';
     localStorage.setItem(OPPONENT_KEY, opponentId);
-    updateGhostToggleLabel();
+    updatePlayStyleLabel();
     broadcastLiveState({ status: 'attract', mode: currentMode, score: attractScore, combo: attractCombo, timeLeft: modeConfig(currentMode).seconds }, true);
   });
 }
 
-if (ghostToggleBtn) {
-  ghostToggleBtn.addEventListener('click', (event) => {
-    event.stopPropagation();
-    ghostEnabled = !ghostEnabled;
-    updateGhostToggleLabel();
-    broadcastLiveState({ status: 'attract', mode: currentMode, score: attractScore, combo: attractCombo, timeLeft: modeConfig(currentMode).seconds }, true);
-  });
-}
-if (duelToggleBtn) {
-  duelToggleBtn.addEventListener('click', (event) => {
-    event.stopPropagation();
-    setDuelMode(!duelMode);
+if (playStyleSwitch) {
+  playStyleSwitch.querySelectorAll('.style-btn').forEach((btn) => {
+    btn.addEventListener('click', (event) => {
+      event.stopPropagation();
+      setPlayStyle(btn.dataset.style);
+    });
   });
 }
 
@@ -2593,7 +2597,7 @@ if (cardBtn) {
   cardBtn.addEventListener('click', async () => {
     if (!lastRoundCardData) return;
     await shareOrDownloadScoutCard(lastRoundCardData);
-    scheduleAutoReset(operatorResetMs || 12000);
+    scheduleAutoReset(operatorResetMs);
   });
 }
 
@@ -2637,6 +2641,7 @@ if (endScreen) {
 
 startBtn.addEventListener('click', startRound);
 againBtn.addEventListener('click', startRound);
+if (homeBtn) homeBtn.addEventListener('click', instantResetToAttract);
 const attractCtaBtn = document.getElementById('attractCtaButton');
 if (attractCtaBtn) attractCtaBtn.addEventListener('click', startRound);
 const attractTop5Btn = document.getElementById('attractTop5Cta');
@@ -2935,7 +2940,7 @@ const opResetGhostBtn = document.getElementById('opResetGhostBtn');
 if (opResetGhostBtn) {
   opResetGhostBtn.addEventListener('click', () => {
     localStorage.removeItem(GHOST_KEY);
-    updateGhostToggleLabel();
+    updatePlayStyleLabel();
     renderOperatorPanel();
     const statusEl = document.getElementById('opStatus');
     if (statusEl) statusEl.textContent = 'Restored default Booth Line Ghost (LINE).';
@@ -3013,7 +3018,7 @@ renderInitials();
 syncModeControls();
 updateSoundBtn();
 updateCbBtn();
-updateGhostToggleLabel();
+updatePlayStyleLabel();
 maybeShowSharedCard();
 // Let the plain start screen show for a beat, then the demo starts.
 window.setTimeout(startAttract, 1000);
