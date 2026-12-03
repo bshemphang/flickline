@@ -594,7 +594,12 @@ function syncFxCanvas() {
 
 function startFxLoop() {
   if (fxRafId || reducedMotion || !fxCanvas) return;
-  const tick = (now) => {
+  // One clock for the whole FX layer: rings are born with
+  // performance.now(), so the frame time must come from the same clock.
+  // The rAF timestamp can lag it (throttled frames, headless), which made
+  // ring progress negative and arc() throw with a negative radius.
+  const tick = () => {
+    const now = performance.now();
     const ctx = syncFxCanvas();
     if (!ctx) { fxRafId = 0; return; }
     const rect = arena.getBoundingClientRect();
@@ -714,11 +719,14 @@ function startFxLoop() {
       const r = fxRings[i];
       const t = (now - r.born) / r.life;
       if (t >= 1) { fxRings.splice(i, 1); continue; }
-      const alpha = (1 - t) * 0.85;
-      const radius = r.startR + (r.endR - r.startR) * (1 - Math.pow(1 - t, 3));
+      // A ring born a frame ahead of this tick has negative progress;
+      // clamp it, or the cubic ease overshoots below zero and arc() throws.
+      const tc = Math.max(0, t);
+      const alpha = (1 - tc) * 0.85;
+      const radius = r.startR + (r.endR - r.startR) * (1 - Math.pow(1 - tc, 3));
       ctx.save();
       ctx.strokeStyle = r.color.replace('ALPHA', alpha.toFixed(3));
-      ctx.lineWidth = 3 * (1 - t * 0.6);
+      ctx.lineWidth = 3 * (1 - tc * 0.6);
       ctx.beginPath();
       ctx.arc(r.x, r.y, radius, 0, Math.PI * 2);
       ctx.stroke();

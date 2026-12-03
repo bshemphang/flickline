@@ -1222,6 +1222,13 @@ check('end screen waits for the player: Home and Play again buttons, no auto-res
   assert.ok(css.includes('@media (max-height: 900px)'));
 });
 
+check('FX rings never throw on a negative radius: one clock and clamped progress', () => {
+  const source = fs.readFileSync(new URL('../game.js', import.meta.url), 'utf8');
+  assert.ok(source.includes('const tick = () => {\n    const now = performance.now();'));
+  assert.ok(source.includes('const tc = Math.max(0, t);'));
+  assert.ok(source.includes('const radius = r.startR + (r.endR - r.startR) * (1 - Math.pow(1 - tc, 3));'));
+});
+
 check('scout panel never crushes its text: card keeps 240px and the QR wraps', () => {
   const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
   assert.ok(css.includes('.scout-card { flex: 1; min-width: 240px; }'));
