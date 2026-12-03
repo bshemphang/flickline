@@ -109,10 +109,10 @@ VS is a timed score race: first to 12,600 in Easy/Classic or 5,000 in Blitz ends
 
 The color-vision control now explains its effect in plain language and shows a live four-target preview; the preset names describe reticle shapes, six static colors are available, and changes are locked outside the start screen. The short race-result animation respects `prefers-reduced-motion` and does not delay the normal result/reset path.
 
-The current offline Node suite has 85 checks (59 existing plus 12 v2.0 checks plus 4 ghost and attract fixes plus 7 fullscreen, casual, music, board and replay fixes plus 3 fullscreen hold, end screen fit and export reset fixes) covering Easy ramp/gating, deterministic bot simulation, and reticle options. No new human playtest, browser usability study, or booth measurement has been conducted for v2.0; the proposed ramp and bot parameters still need real-player tuning before they should be described as balanced.
+The current offline Node suite has 88 checks (59 existing plus 12 v2.0 checks plus 4 ghost and attract fixes plus 7 fullscreen, casual, music, board and replay fixes plus 3 fullscreen hold, end screen fit and export reset fixes plus 3 slim header, attract side dock and end screen grid fixes) covering Easy ramp/gating, deterministic bot simulation, and reticle options. No new human playtest, browser usability study, or booth measurement has been conducted for v2.0; the proposed ramp and bot parameters still need real-player tuning before they should be described as balanced.
 
 ## What was checked by hand, and what was not
 
-Historical v1.0 checks: 39 node logic tests, JS syntax verification, local serve checks, and the mobile/v0.8 smoke playtests described above. For the current v2.0 changes, `npm test` passes 85 checks and `node --check` passes for `game.js`, `src/logic.js`, and `test/game.test.mjs`. A v2.0 browser playthrough and multi-person playtest have not been run yet.
+Historical v1.0 checks: 39 node logic tests, JS syntax verification, local serve checks, and the mobile/v0.8 smoke playtests described above. For the current v2.0 changes, `npm test` passes 88 checks and `node --check` passes for `game.js`, `src/logic.js`, and `test/game.test.mjs`. A v2.0 browser playthrough and multi-person playtest have not been run yet.
 
 Remaining submission steps outside this code validation: run the v2.0 modes in a browser with human testers, record actual feedback and tune from it, deploy to public static hosting (e.g. GitHub Pages / Netlify), and record the up-to-3-minute YouTube demo video.

@@ -1206,4 +1206,26 @@ check('video export pauses the auto-reset and end screen use extends it', () => 
   assert.ok(source.includes('scheduleAutoReset(15000)'));
 });
 
+check('header is a single slim row, title plus eyebrow plus tag on one line', () => {
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('.top .left { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; }'));
+  assert.ok(css.includes('.top { flex: 0 0 auto; align-items: center; flex-wrap: nowrap; gap: 16px; padding: 8px 18px; }'));
+});
+
+check('attract cards dock to the side on wide screens so they never cover TAP TO PLAY', () => {
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('justify-content: flex-end;\n  padding: 0 24px;'));
+  assert.ok(css.includes('max-width: min(420px, 18vw);'));
+  assert.ok(css.includes('@media (max-width: 1200px)'));
+  assert.ok(css.includes('.attract-overlay { align-items: flex-end; justify-content: center; padding: 0 24px 20px; }'));
+});
+
+check('end screen is a two column grid on wide screens so it fits without scrolling', () => {
+  const css = fs.readFileSync(new URL('../style.css', import.meta.url), 'utf8');
+  assert.ok(css.includes('@media (min-width: 900px)'));
+  assert.ok(css.includes('.screen#endScreen {\n    display: grid;\n    grid-template-columns: 1fr 1fr;'));
+  assert.ok(css.includes('.screen#endScreen .end-header { grid-column: 1 / -1; }'));
+  assert.ok(css.includes('align-content: safe center;'));
+});
+
 console.log('passed: ' + passed + ' checks, 0 failed');
