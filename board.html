@@ -390,7 +390,7 @@ html, body {
       <div class="np-metrics">
         <div class="np-metric"><span>TIME LEFT</span><strong id="npTime">60s</strong></div>
         <div class="np-metric"><span>STREAK</span><strong id="npCombo">0×</strong></div>
-        <div class="np-metric"><span>FASTEST TODAY</span><strong id="npFastest">—</strong></div>
+        <div class="np-metric"><span>FASTEST TODAY</span><strong id="npFastest">-</strong></div>
       </div>
       <div class="np-bar"><div id="npBarFill" class="np-bar-fill"></div></div>
     </article>
@@ -414,8 +414,8 @@ html, body {
   </section>
 
   <footer class="crowd-bar">
-    <p id="crowdPrompt" class="crowd-prompt">TODAY'S LINE: 12,600 PTS — BEAT IT TO TOP THE BOARD</p>
-    <div id="crowdMeta" class="crowd-meta">NO LOGIN · 60s ROUND · ~36–40 PLAYERS/HR</div>
+    <p id="crowdPrompt" class="crowd-prompt">TODAY'S LINE: 12,600 PTS - BEAT IT TO TOP THE BOARD</p>
+    <div id="crowdMeta" class="crowd-meta">NO LOGIN · 60s ROUND · ~36-40 PLAYERS/HR</div>
   </footer>
   <p class="tv-legal">Flickline is an independent hackathon entry for the Cloud9 x JetBrains Hackathon 2026 (not an official Cloud9 product, not endorsed by Cloud9). Flickline isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
 </main>
@@ -467,7 +467,7 @@ function showPodiumFlash(entries, qrUrl) {
   if (!overlay || !grid || !entries.length) return;
   const top3 = entries.slice(0, 3);
   const labels = ['#1 LEADER', '#2 RUNNER-UP', '#3 THIRD'];
-  headline.textContent = (top3[0].name || 'YOU') + ' TAKES #1 — ' + Number(top3[0].score || 0).toLocaleString() + ' PTS!';
+  headline.textContent = (top3[0].name || 'YOU') + ' TAKES #1 - ' + Number(top3[0].score || 0).toLocaleString() + ' PTS!';
   grid.innerHTML = '';
   top3.forEach((e, i) => {
     const ti = tierInfoForScore(e.score, e.mode || 'classic');
@@ -519,7 +519,7 @@ function renderAll(livePacket = null) {
   const lineLabel = entries.length ? "TODAY'S BEST" : "TODAY'S LINE";
   document.getElementById('boothLinePill').textContent = lineLabel + ': ' + lineScore.toLocaleString() + ' PTS';
   document.getElementById('roundsPill').textContent = session.totalRounds + ' ROUNDS TODAY';
-  document.getElementById('npFastest').textContent = session.fastestAvgMs ? (session.fastestAvgMs + ' ms') : '—';
+  document.getElementById('npFastest').textContent = session.fastestAvgMs ? (session.fastestAvgMs + ' ms') : '-';
 
   // Detect new entry highlight (3s) & new #1 Podium Flash (7s).
   if (lastLiveState && lastLiveState.newEntryAt && lastLiveState.newEntryAt !== highlightEntryAt) {
@@ -590,7 +590,7 @@ function renderAll(livePacket = null) {
   const nowMs = Date.now();
   if (!top5.length) {
     const tr = document.createElement('tr');
-    tr.innerHTML = '<td colspan="3" style="text-align:center;color:#94a3b8;">No scores yet — tap to set #1!</td>';
+    tr.innerHTML = '<td colspan="3" style="text-align:center;color:#94a3b8;">No scores yet - tap to set #1!</td>';
     tbody.appendChild(tr);
   } else {
     top5.forEach((e, idx) => {

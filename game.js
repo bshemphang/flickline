@@ -790,7 +790,7 @@ function scheduleAutoReset(delayMs = operatorResetMs) {
     const remMs = Math.max(0, deadline - performance.now());
     const remSec = Math.ceil(remMs / 1000);
     if (resetHint) {
-      resetHint.textContent = 'Walk-away reset in ' + remSec + 's — press Play again or enter initials.';
+      resetHint.textContent = 'Walk-away reset in ' + remSec + 's - press Play again or enter initials.';
     }
     if (resetBarFill) {
       resetBarFill.style.width = Math.max(0, Math.min(100, (remMs / effectiveMs) * 100)) + '%';
@@ -827,7 +827,7 @@ function renderAttractTop5() {
   if (attractFastestLine) {
     attractFastestLine.textContent = summary.fastestAvgMs
       ? ('FASTEST REACTION TODAY: ' + summary.fastestAvgMs + ' ms')
-      : "TODAY'S LINE: 12,600 PTS — BE THE FIRST ON THE BOARD";
+      : "TODAY'S LINE: 12,600 PTS - BE THE FIRST ON THE BOARD";
   }
   attractTop5List.innerHTML = '';
   if (!entries.length) {
@@ -846,7 +846,7 @@ function renderAttractTop5() {
 
 function updateAttractLine() {
   if (attractLine) {
-    attractLine.textContent = 'ATTRACT MODE · DEMO ' + attractScore.toLocaleString() + ' PTS · TAP ANYWHERE TO PLAY — 60 SECONDS';
+    attractLine.textContent = 'ATTRACT MODE · DEMO ' + attractScore.toLocaleString() + ' PTS · TAP ANYWHERE TO PLAY - 60 SECONDS';
   }
   if (attractHudScore) attractHudScore.textContent = attractScore.toLocaleString() + ' PTS';
   if (attractHudStreak) attractHudStreak.textContent = attractCombo + '× STREAK';
@@ -1026,7 +1026,7 @@ function instantResetToAttract() {
 }
 
 // Arcade initials picker, tap or click: A to Z plus a back key. Picking the
-// third letter saves at once, so it fits inside the 8 second auto reset.
+// third letter saves at once, so it fits inside the 12 second auto reset.
 const initialsGrid = document.getElementById('initialsGrid');
 const initialsPickedEl = document.getElementById('initialsPicked');
 const initialsSavedEl = document.getElementById('initialsSaved');
@@ -1310,7 +1310,7 @@ function spawnDecoyTarget(ramp, avoidPos) {
   decoy.style.height = decoySize + 'px';
   const decoyLife = Math.round(ramp.lifetimeMs * 1.05);
   decoy.style.animationDuration = decoyLife + 'ms';
-  decoy.setAttribute('aria-label', 'Decoy hazard target — do not click');
+  decoy.setAttribute('aria-label', 'Decoy hazard target - do not click');
   decoy.addEventListener('pointerdown', (event) => {
     event.stopPropagation();
     if (!playing) return;
@@ -1553,7 +1553,7 @@ function endRound() {
     } else if (finalDelta.delta === 0) {
       ghostVerdictText = 'DEAD HEAT WITH ' + activeGhost.name + ' (' + activeGhost.score + ' PTS)!';
     } else {
-      ghostVerdictText = activeGhost.name + ' EDGED YOU BY ' + Math.abs(finalDelta.delta) + ' PTS — REMATCH TO CLAIM THE CROWN!';
+      ghostVerdictText = activeGhost.name + ' EDGED YOU BY ' + Math.abs(finalDelta.delta) + ' PTS - REMATCH TO CLAIM THE CROWN!';
     }
     if (ghostVerdictEl) {
       ghostVerdictEl.textContent = ghostVerdictText;
@@ -1608,7 +1608,7 @@ function endRound() {
   const isNewBest = round.score > 0 && (bestBefore.length === 0 || round.score > bestBefore[0].score);
   document.getElementById('endBest').textContent = isNewBest ? "NEW #1 TODAY'S BEST!" : "Today's best: " + (bestBefore.length ? bestBefore[0].score.toLocaleString() + ' pts' : 'none yet');
   document.getElementById('endNext').textContent = tierInfo.isMax
-    ? 'APEX FLICK — Max tier unlocked!'
+    ? 'APEX FLICK - Max tier unlocked!'
     : (tierInfo.pointsToNext.toLocaleString() + ' pts to ' + tierInfo.nextName);
   pickedInitials = '';
   if (initialsSavedEl) initialsSavedEl.textContent = '';
@@ -1646,7 +1646,7 @@ function endRound() {
 function startRound() {
   if (playing) return;
   stopAttract();
-  // A fast player can hit Play again inside the 8 second auto reset
+  // A fast player can hit Play again inside the 12 second auto reset
   // window. Kill that pending reset, or it fires mid round and drops
   // the start screen over the live arena, swallowing every click.
   window.clearTimeout(resetId);
@@ -1748,7 +1748,7 @@ function startRound() {
     if (!final15Shown && currentMode === 'classic' && left === 15) {
       final15Shown = true;
       if (phaseBanner) {
-        phaseBanner.textContent = 'FINAL 15 — GOLD RUSH!';
+        phaseBanner.textContent = 'FINAL 15 - GOLD RUSH!';
         phaseBanner.classList.remove('hidden');
         window.setTimeout(() => phaseBanner.classList.add('hidden'), 1800);
       }
@@ -1772,7 +1772,7 @@ function startRound() {
       if (wa.status === 'warn') {
         walkAwayBanner.classList.remove('hidden');
         if (walkAwayText) {
-          walkAwayText.textContent = 'Abandoning round in ' + wa.secondsLeft + 's — tap anywhere to keep playing.';
+          walkAwayText.textContent = 'Abandoning round in ' + wa.secondsLeft + 's - tap anywhere to keep playing.';
         }
       } else {
         walkAwayBanner.classList.add('hidden');
@@ -1852,7 +1852,7 @@ if (modeSwitch) {
         startHeading.textContent = currentMode === 'blitz' ? 'CLICK THE TARGETS. FAST. 30 SECONDS.' : 'CLICK THE TARGETS. FAST. 60 SECONDS.';
       }
       if (startBtn) {
-        startBtn.textContent = currentMode === 'blitz' ? 'TAP TO PLAY — 30 SECONDS' : 'TAP TO PLAY — 60 SECONDS';
+        startBtn.textContent = currentMode === 'blitz' ? 'TAP TO PLAY - 30 SECONDS' : 'TAP TO PLAY - 60 SECONDS';
       }
       if (!playing) {
         timeEl.textContent = String(cfg.seconds);
@@ -2121,7 +2121,7 @@ if (opWakeBtn) {
       try {
         wakeLockSentinel = await navigator.wakeLock.request('screen');
         opWakeBtn.textContent = 'Keep Screen Awake: On';
-        if (statusEl) statusEl.textContent = 'Screen wake lock active — display will stay awake.';
+        if (statusEl) statusEl.textContent = 'Screen wake lock active - display will stay awake.';
       } catch {
         if (statusEl) statusEl.textContent = 'Wake lock blocked by browser permissions.';
       }
@@ -2232,7 +2232,7 @@ function maybeShowSharedCard() {
     badge.textContent = card.rank;
     badge.className = 'rank-badge rank-' + card.rank;
   }
-  if (title) title.textContent = card.name + ' — ' + card.score.toLocaleString() + ' PTS';
+  if (title) title.textContent = card.name + ' - ' + card.score.toLocaleString() + ' PTS';
   const topPct = Math.max(1, 100 - card.percentile);
   if (sub) sub.textContent = card.tier + ' · Top ' + topPct + '% (' + card.percentile + 'th pct) · ' + card.modeLabel;
   if (grid) {

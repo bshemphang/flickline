@@ -1,6 +1,6 @@
 # Flickline
 
-A fast-paced esports flick and reaction mini game built for a Cloud9 booth. Entered in the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026** — **Category 3: Event Mini Game** and **Bonus Prize: Best AI-Powered Workflow Story** (see [AI_WORKFLOW.md](AI_WORKFLOW.md)).
+A fast-paced esports flick and reaction mini game built for a Cloud9 booth. Entered in the **Cloud9 x JetBrains: Sky's The Limit Hackathon 2026** - **Category 3: Event Mini Game** and **Bonus Prize: Best AI-Powered Workflow Story** (see [AI_WORKFLOW.md](AI_WORKFLOW.md)).
 
 Built with **JetBrains WebStorm** (`.idea/` committed as supporting evidence) and **AI Coding Agent Junie**. One round takes 60 seconds in **Classic** mode or 30 seconds in **Blitz** sprint mode, with automatic crowd-ready reset so a booth queue moves fast.
 
@@ -10,17 +10,17 @@ Original name, art, and code. No Riot assets, no Cloud9 logo copy, no network, n
 
 - **Guaranteed First-10-Second Twist:** The first **Laser-Linked Flick Chain (`1 → 2 → 3`)** spawns within 2 seconds while the **Live Booth Ghost** (`LINE` or reigning champion) races you head-to-head with live pace delta and per-hit `ms` reaction popups.
 - **Color-Blind-Safe Decoy Targets (`✕` Hazard, −150 pts):** Distinct rotated diamond shape with diagonal hazard stripes and `✕` glyph; clicking a decoy deducts `150` points and breaks combo even through a shield, while letting it expire costs nothing.
-- **Offline Scannable Take-Home QR Achievement Card (`src/qr.js`):** Zero-dependency ISO/IEC 18004 QR generator rendered directly on the End Screen and embedded in the 1080×1920 (9:16) Story Share Card, encoding score, accuracy, avg & best `ms`, rank, percentile, and tier — scanning opens a shareable card modal with a one-click **"Beat This Score"** rematch.
+- **Offline Scannable Take-Home QR Achievement Card (`src/qr.js`):** Zero-dependency ISO/IEC 18004 QR generator rendered directly on the End Screen and embedded in the 1080×1920 (9:16) Story Share Card, encoding score, accuracy, avg & best `ms`, rank, percentile, and tier - scanning opens a shareable card modal with a one-click **"Beat This Score"** rematch.
 - **Hidden Booth Operator Panel (`Ctrl + Shift + O` or 5 taps on `Flickline`):** Live offline status proof (`OFFLINE READY`), session telemetry, one-click Leaderboard CSV & Rounds CSV exports, configurable walk-away reset timer (`12s` / `15s` / `10s` / `Off`), Instant Reset (`R`), Staff Mute, Kiosk Lock, Keep Screen Awake, Ghost reset, and 2-step leaderboard clear.
 - **Visible Walk-Away Reset Countdown & Color-Blind Safe Toggle (`CB Safe`):** Live ticking countdown bar on the end screen before returning to the 30-second Attract Loop, plus mid-round walk-away abandon (10s idle warning → 15s abandon) and an Okabe-Ito high-contrast palette toggle.
-- **Interactive 3D Holographic Esports Stage (`src/stage3d.js`):** Real-time perspective-projected 3D floor/ceiling grid, rotating holographic icosahedron + counter-rotating octahedron prism, dual orbital rings, and 3D particle field — zero external dependencies, reacting to mouse parallax, hits, misses, Phase transitions, and Overdrive.
+- **Interactive 3D Holographic Esports Stage (`src/stage3d.js`):** Real-time perspective-projected 3D floor/ceiling grid, rotating holographic icosahedron + counter-rotating octahedron prism, dual orbital rings, and 3D particle field - zero external dependencies, reacting to mouse parallax, hits, misses, Phase transitions, and Overdrive.
 - **Adaptive Web Audio Esports Soundtrack + Layered SFX (`src/sound.js`):** Procedural Web Audio synth beat that escalates in BPM and layers (sub-bass, Phase 2 arpeggio, Phase 3 percussion, Overdrive lead) paired with harmonic multi-voice SFX.
 - **One-Click 9:16 Vertical Share Card (PNG) & Highlight Video (`.webm`) (`src/card.js`):** Export a Story-safe 1080×1920 PNG Share Card (with native Web Share API support) or a 9:16 `.webm` animated highlight clip directly from the end screen (plus live `#shotMap` replay).
 - **Honest Pro Comparison Benchmarks & Pro Tempo Cadence (`data/pro.json`, `src/pro-data.js`):** Compares the player's median flick time against the published Human Benchmark **400 ms aim trainer median** (kept strictly separate from the **273 ms simple reaction median**, 81M+ clicks) across 4 original bands (`PRO TEMPO`, `ABOVE THE CROWD`, `AROUND THE AIM MEDIAN`, `WARM-UP PACE`), plus an offline GRID-ready kill-cadence pulse (`scripts/extract-grid-pro.mjs`).
 - **Custom Crosshair & Hitmarkers:** Generic geometric reticle that tracks your aim in the arena and flashes color-coded `×` hitmarkers on hits, golds, chains, and misses.
 - **Laser-Linked Flick Chains (`1 → 2 → 3`):** Signature numbered 3-node constellations connected by a live neon laser guide on `#fxCanvas`; clearing all three nodes in sequence triggers a **CHAIN CLEAR (+350)** burst and ascending harmonic synth chord.
-- **Live Ghost Duel (`vs LINE` or Reigning Booth Champion):** Race a real-time translucent ghost reticle with violet flick trails and a live **Pace Delta (`+340 AHEAD` / `-180 BEHIND`)** pill. Beat the ghost to dethrone it — your recorded flick timeline becomes the new Booth Ghost for the next player in line (with a built-in deterministic **Today's Booth Line** ready from round one).
-- **Flickline Overdrive (`1.25×` Skill-Gated Fever State):** Hit a **15-streak** to ignite Overdrive — electric arena border aura, HUD surge badge, and a `1.25×` multiplier on fast reactions (`<= 250 ms`), gold stars, and Flick Chain clears (calibrated by the 30-round soak test to preserve crisp tier separation across `SPARK` → `SNAP` → `SHARP` → `VELOCITY` → `HYPERLINE` → `APEX FLICK`).
+- **Live Ghost Duel (`vs LINE` or Reigning Booth Champion):** Race a real-time translucent ghost reticle with violet flick trails and a live **Pace Delta (`+340 AHEAD` / `-180 BEHIND`)** pill. Beat the ghost to dethrone it - your recorded flick timeline becomes the new Booth Ghost for the next player in line (with a built-in deterministic **Today's Booth Line** ready from round one).
+- **Flickline Overdrive (`1.25×` Skill-Gated Fever State):** Hit a **15-streak** to ignite Overdrive - electric arena border aura, HUD surge badge, and a `1.25×` multiplier on fast reactions (`<= 250 ms`), gold stars, and Flick Chain clears (calibrated by the 30-round soak test to preserve crisp tier separation across `SPARK` → `SNAP` → `SHARP` → `VELOCITY` → `HYPERLINE` → `APEX FLICK`).
 - **Live Flickline Vector Trails & Hit FX:** Every consecutive hit draws a glowing fading flick beam connecting your previous target to your next, paired with shockwave rings and spark bursts (respecting `prefers-reduced-motion`).
 - **Classic 60s & Blitz 30s Modes:** Switch between standard 60-second 3-phase rounds and 30-second high-tempo Blitz sprints (`Phase 2 -> Phase 3`) when the booth line gets long.
 - **Broadcast Second-Screen Podium (`board.html`):** Upgraded with Top-3 podium cards, reigning Booth Ghost banner, a 4-card live booth telemetry strip (Rounds Played, High Score, Fastest Avg Reaction, Longest Flick), and instant cross-tab sync via browser `storage` events.
@@ -61,7 +61,7 @@ Every 10 hit streak earns a shield, at most one held at a time. A shield absorbs
 
 Targets get smaller and faster as the round goes on. Phase 1 runs 0 to 20 seconds, phase 2 runs 20 to 40 seconds, phase 3 runs 40 to 60 seconds. A banner announces each new phase.
 
-When the round ends you get your score, rank, hits, accuracy, average reaction time, average and longest flick distance, best combo, and shields used. Pick three initials on the letter grid to put your name on the board. The board resets by itself 8 seconds after the round ends, and the next player starts from a clean screen. While nobody plays, a demo plays itself on the start screen so the booth draws a crowd.
+When the round ends you get your score, rank, hits, accuracy, average reaction time, average and longest flick distance, best combo, and shields used. Pick three initials on the letter grid to put your name on the board. The board resets by itself 12 seconds after the round ends, and the next player starts from a clean screen. While nobody plays, a demo plays itself on the start screen so the booth draws a crowd.
 
 ## Scoring
 
@@ -162,7 +162,7 @@ Open board.html on a second monitor for the live leaderboard. It shows the top 1
 
 ## Attract mode
 
-When nobody is playing, the game plays itself on the start screen. A ghost cursor glides to demo targets and hits about 85 percent of them. The demo keeps its own score and never writes to the leaderboard or the round log. It stops the moment a real player starts, by tapping Start, pressing Space, or tapping anywhere in the arena, and it resumes after the 8 second auto reset.
+When nobody is playing, the game plays itself on the start screen. A ghost cursor glides to demo targets and hits about 85 percent of them. The demo keeps its own score and never writes to the leaderboard or the round log. It stops the moment a real player starts, by tapping Start, pressing Space, or tapping anywhere in the arena, and it resumes after the 12 second auto reset.
 
 ## Accessibility
 
@@ -176,11 +176,11 @@ Targets are never colour only: normal targets have a centre dot and gold targets
 - src/logic.js: pure scoring, modes, ranks, ramp, shields, playstyle profiler, session analytics, initials, CSV, and touch sizing, with no browser calls
 - src/sound.js: layered WebAudio SFX with combo pitch scaling + adaptive esports synth soundtrack
 - src/stage3d.js: real-time interactive 3D holographic esports stage (icosahedron/octahedron prism, perspective grid, 3D particles)
-- src/card.js: 1080×600 broadcast PNG Scouting Card generator (with embedded QR) + `.webm` animated highlight video exporter
-- src/qr.js: zero-dependency ISO/IEC 18004 offline QR code generator (Versions 1–6)
+- src/card.js: 1080x1920 vertical PNG Share Card generator (with embedded QR) + `.webm` animated highlight video exporter
+- src/qr.js: zero-dependency ISO/IEC 18004 offline QR code generator (Versions 1-6)
 - style.css: all styling, including color-blind-safe mode, decoy hazards, modals, and touch rules
 - server.mjs: zero-dependency Node static file server (`npm start`)
-- test/game.test.mjs: the 50 node logic, 3D math, QR matrix, and audio tests
+- test/game.test.mjs: the 59 node logic, 3D math, QR matrix, and audio tests
 - playtest/mobile-v0.7.mjs: the headless mobile touch playtest
 - playtest/smoke-v0.8.mjs: the headless desktop and touch smoke playtest, including the faded target combo check
 - playtest/soak-v0.6.mjs: the 30 round browser soak test

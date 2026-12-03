@@ -340,7 +340,7 @@ export function classifyPlaystyle(round) {
     return {
       title: 'Warming Up',
       badge: 'ROOKIE',
-      summary: 'No targets landed yet — jump back in and lock on.',
+      summary: 'No targets landed yet - jump back in and lock on.',
       tip: 'Track the glowing centre dot and tap early before the ring shrinks.',
     };
   }
@@ -660,15 +660,15 @@ export function buildCrowdPrompts(entries = [], rounds = [], boothLineScore = 12
   const prompts = [];
   const lineScore = top.length > 0 ? Math.max(boothLineScore, top[0].score) : boothLineScore;
   const lineLabel = top.length > 0 ? "TODAY'S BEST" : "TODAY'S LINE";
-  prompts.push(`${lineLabel}: ${lineScore.toLocaleString()} PTS — BEAT IT TO TOP THE BOARD`);
+  prompts.push(`${lineLabel}: ${lineScore.toLocaleString()} PTS - BEAT IT TO TOP THE BOARD`);
   if (top.length >= 3) {
     prompts.push(`BEAT #3 (${top[2].name || 'YOU'}) AT ${top[2].score.toLocaleString()} PTS TO CLAIM THE PODIUM`);
   }
   if (summary.fastestAvgMs > 0) {
-    prompts.push(`FASTEST AVG REACTION TODAY: ${summary.fastestAvgMs} ms — CAN YOU BEAT IT?`);
+    prompts.push(`FASTEST AVG REACTION TODAY: ${summary.fastestAvgMs} ms - CAN YOU BEAT IT?`);
   }
   prompts.push('HIT 1→2→3 FLICK CHAINS IN ORDER FOR +350 BONUS POINTS');
-  prompts.push('NEXT UP: TAP TO PLAY — 60 SECONDS · NO LOGIN');
+  prompts.push('NEXT UP: TAP TO PLAY - 60 SECONDS · NO LOGIN');
   return prompts;
 }
 
@@ -775,14 +775,14 @@ export function compareFlickToBenchmarks(flickMs, benchmarks = { humanMedianReac
   return {
     flickMs: ms,
     band,
-    headline: `Your median flick: ${ms} ms — ${band} (${verdict})`,
+    headline: `Your median flick: ${ms} ms - ${band} (${verdict})`,
     detailLine: `${aimMedian} ms is aim trainer median · ${reactionMedian} ms is simple reaction only`,
     credit: 'Reaction & aim medians: Human Benchmark (81M+ clicks)',
   };
 }
 
 // Evaluates how long the player kept up with the Pro Tempo kill-cadence pulse.
-// Always labeled as kill cadence / pro tempo — never pro reaction time.
+// Always labeled as kill cadence / pro tempo - never pro reaction time.
 export function evaluateTempoCadence(hitElapsedMsList = [], totalSeconds = ROUND_SECONDS, pulseMs = 1650) {
   const pulse = Math.max(400, Math.round(Number(pulseMs) || 1650));
   const durationSec = Math.max(1, Math.round(Number(totalSeconds) || ROUND_SECONDS));

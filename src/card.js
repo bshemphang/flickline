@@ -313,7 +313,7 @@ export function renderScoutCardCanvas(data) {
 
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '600 21px "Segoe UI", system-ui, sans-serif';
-  ctx.fillText('Open your card on mobile — no login,', textX, qrBlockY + 164);
+  ctx.fillText('Open your card on mobile - no login,', textX, qrBlockY + 164);
   ctx.fillText('no app install. Offline? Screenshot', textX, qrBlockY + 194);
   ctx.fillText('this card to share your run.', textX, qrBlockY + 224);
 
@@ -358,7 +358,7 @@ export async function shareOrDownloadScoutCard(data) {
         const file = new File([blob], filename, { type: 'image/png' });
         if (!navigator.canShare || navigator.canShare({ files: [file] })) {
           await navigator.share({
-            title: 'Flickline Booth Card — ' + tag,
+            title: 'Flickline Booth Card - ' + tag,
             text: `Scored ${Number(data.score || 0).toLocaleString()} pts (${(data.tierInfo && data.tierInfo.name) || data.tier || 'SPARK'}) in Flickline!`,
             files: [file],
           });
