@@ -1,7 +1,10 @@
 import {
   ATTRACT_HIT_CHANCE,
   BLITZ_SECONDS,
+<<<<<<< HEAD
   BOT_DIFFICULTIES,
+=======
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
   CHAIN_BONUS,
   CHAIN_LENGTH,
   DECOY_CHANCE,
@@ -26,13 +29,18 @@ import {
   averageFlickPx,
   averageReactionMs,
   buildCrowdPrompts,
+<<<<<<< HEAD
   buildBotGhost,
   buildProGhost,
   chainSpawnWindow,
+=======
+  buildProGhost,
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
   classifyPlaystyle,
   compareFlickToBenchmarks,
   createChainPoints,
   decodeCardPayload,
+<<<<<<< HEAD
   decoyChanceFor,
   effectiveTargetSizePx,
   encodeCardPayload,
@@ -43,16 +51,30 @@ import {
   flickVelocityPxPerSec,
   ghostStateAt,
   hasMeaningfulPointerMovement,
+=======
+  effectiveTargetSizePx,
+  encodeCardPayload,
+  evaluateTempoCadence,
+  flickDistance,
+  flickVelocityPxPerSec,
+  ghostStateAt,
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
   isDecoyRoll,
   isGoldRoll,
   isOverdrive,
   isValidInitials,
+<<<<<<< HEAD
   isWarmupTargetForMode,
+=======
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
   leaderboardToCsv,
   medianReactionMs,
   modeConfig,
   newRound,
+<<<<<<< HEAD
   offlineCardSummary,
+=======
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
   paceDelta,
   percentileForScore,
   pointsForHit,
@@ -64,7 +86,10 @@ import {
   spawnFarEnough,
   summarizeBoardSession,
   summarizeRounds,
+<<<<<<< HEAD
   targetPositionIsClear,
+=======
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
   tierForRank,
   tierInfoForScore,
   topScores,
@@ -73,6 +98,7 @@ import {
   CROSSHAIR_COLORS,
   CROSSHAIR_PRESETS,
 } from '../src/logic.js';
+<<<<<<< HEAD
 import {
   applyDuelFault,
   applyDuelHit,
@@ -82,6 +108,8 @@ import {
   duelWinnerAtTime,
   isTooLateForSteal,
 } from '../src/duel.js';
+=======
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
 import { toneFor, musicPatternFor } from '../src/sound.js';
 import { buildIcosahedron, buildOctahedron, rotatePoint3D, project3D } from '../src/stage3d.js';
 import { encodeQrMatrix } from '../src/qr.js';
@@ -520,6 +548,7 @@ check('blitz mode rank bands and pointsToNextRank scale for 30s sprints', () => 
   assert.equal(pointsToNextRank(8000, 'blitz'), null);
 });
 
+<<<<<<< HEAD
 check('Easy has a separate, forgiving ramp and delays extra pressure', () => {
   assert.equal(modeConfig('easy').seconds, ROUND_SECONDS);
   assert.deepEqual(rampForElapsed(0, 'easy'), { phase: 1, sizePx: 72, lifetimeMs: 1600, spawnMs: 900, maxTargets: 2 });
@@ -566,6 +595,8 @@ check('reticle presets use shape names and all six static color choices are avai
   assert.deepEqual(CROSSHAIR_COLORS.map((color) => color.label), ['Cyan', 'Green', 'Pink', 'White', 'Orange', 'Blue']);
 });
 
+=======
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
 check('flick velocity computes pixels per second and guards invalid input', () => {
   assert.equal(flickVelocityPxPerSec(250, 250), 1000);
   assert.equal(flickVelocityPxPerSec(400, 200), 2000);
@@ -795,6 +826,7 @@ check('percentile, tier, take-home QR card codec, and leaderboard CSV work clean
     modeLabel: 'Classic 60s',
   });
   assert.equal(decodeCardPayload('invalid'), null);
+<<<<<<< HEAD
   const offlineSummary = offlineCardSummary({ name: 'G01', score: 15420, tier: 'APEX FLICK', accuracy: 96, avgMs: 198, bestMs: 124, mode: 'classic' });
   assert.ok(offlineSummary.length <= 136);
   assert.ok(!offlineSummary.includes('127.0.0.1'));
@@ -805,6 +837,8 @@ check('percentile, tier, take-home QR card codec, and leaderboard CSV work clean
   const easyCard = decodeCardPayload(encodeCardPayload({ name: 'NEW', score: 4800, rank: 'B', accuracy: 80, avgMs: 320, bestMs: 220, percentile: 60, mode: 'easy' }));
   assert.equal(easyCard.mode, 'easy');
   assert.equal(easyCard.modeLabel, 'Easy 60s');
+=======
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
 
   const csv = leaderboardToCsv([
     { name: 'ACE', score: 15420, accuracy: 96, avgMs: 198, flickPx: 260, longestPx: 440, mode: 'classic', at: '2026-01-01T00:00:00Z' },
@@ -878,6 +912,7 @@ check('mid-round walk-away state warns at 10s and abandons at 15s', () => {
   assert.equal(walkAwayState(15000).status, 'abandon');
 });
 
+<<<<<<< HEAD
 check('pointer movement only counts as activity after the deliberate 6px threshold', () => {
   assert.equal(hasMeaningfulPointerMovement(null, { x: 0, y: 0 }), false);
   assert.equal(hasMeaningfulPointerMovement({ x: 10, y: 10 }, { x: 14, y: 13 }), false);
@@ -948,6 +983,11 @@ check('crowd prompts distinguish a synthetic pace ghost from the real local lead
   const emptyPrompts = buildCrowdPrompts([], [], 12600);
   assert.ok(emptyPrompts[0].includes('PACE GHOST'));
   assert.ok(emptyPrompts[0].includes('SYNTHETIC'));
+=======
+check('crowd prompts use honest Today Line / Today Best and actionable podium targets', () => {
+  const emptyPrompts = buildCrowdPrompts([], [], 12600);
+  assert.ok(emptyPrompts[0].includes("TODAY'S LINE"));
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
   assert.ok(emptyPrompts.some((p) => p.includes('TAP TO PLAY')));
 
   const board = [
@@ -956,9 +996,15 @@ check('crowd prompts distinguish a synthetic pace ghost from the real local lead
     { name: 'KAI', score: 11400, avgMs: 225 },
   ];
   const fullPrompts = buildCrowdPrompts(board, [{ score: 15200, avgMs: 182, accuracy: 94 }], 12600);
+<<<<<<< HEAD
   assert.ok(fullPrompts[0].includes("TODAY'S #1"));
   assert.ok(fullPrompts.some((p) => p.includes('#3 (KAI)')));
   assert.ok(fullPrompts.some((p) => p.includes('FASTEST AVG HIT TIME') && p.includes('182 ms')));
+=======
+  assert.ok(fullPrompts[0].includes("TODAY'S BEST"));
+  assert.ok(fullPrompts.some((p) => p.includes('#3 (KAI)')));
+  assert.ok(fullPrompts.some((p) => p.includes('182 ms')));
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
 });
 
 check('medianReactionMs computes exact odd/even medians from per-hit samples', () => {

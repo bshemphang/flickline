@@ -120,11 +120,14 @@ function main() {
     }
   }
 
+<<<<<<< HEAD
   if (acc.seriesIds.size === 0 || acc.interKillGapsMs.length === 0) {
     console.error('No verifiable GRID series kill cadence found; include authorized event JSONL with series IDs and kill timestamps. No output was written.');
     process.exit(1);
   }
 
+=======
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
   const sortedGaps = [...acc.interKillGapsMs].sort((a, b) => a - b);
   const medianGap = sortedGaps.length ? median(sortedGaps) : 4200;
   const fastestDecile = sortedGaps.length ? Math.round(percentile(sortedGaps, 0.1)) : 1800;

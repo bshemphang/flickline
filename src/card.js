@@ -203,7 +203,11 @@ export function renderScoutCardCanvas(data) {
     ['MEDIAN FLICK', medianVal + ' ms', 'Avg ' + (data.avgMs || 0) + ' ms · Best ' + (data.bestMs || 0) + ' ms'],
     ['ACCURACY', (data.accuracy || 0) + '%', (data.hits || 0) + ' targets hit'],
     ['BEST STREAK', (data.bestCombo || 0) + '×', (data.chainsCleared || 0) + ' Flick Chains cleared'],
+<<<<<<< HEAD
     [data.tempo && data.tempo.isGridDerived ? 'GRID PACE' : 'SYNTH PACE', data.tempo ? (data.tempo.matchedSeconds + 's / ' + data.tempo.totalSeconds + 's') : ((data.avgFlick || 0) + ' px'), data.tempo ? (data.tempo.hitsOnCadence + '/' + data.tempo.totalHits + ' cadence hits' + (data.tempo.isGridDerived ? ' · n=' + data.tempo.seriesCount + ' series' : ' · simulation')) : ('Longest: ' + (data.longestFlickPx || 0) + ' px')],
+=======
+    ['PRO TEMPO', data.tempo ? (data.tempo.matchedSeconds + 's / ' + data.tempo.totalSeconds + 's') : ((data.avgFlick || 0) + ' px'), data.tempo ? (data.tempo.hitsOnCadence + '/' + data.tempo.totalHits + ' hits on kill cadence') : ('Longest: ' + (data.longestFlickPx || 0) + ' px')],
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
   ];
   stats.forEach(([label, val, sub], idx) => {
     const col = idx % 2;
@@ -313,7 +317,11 @@ export function renderScoutCardCanvas(data) {
 
   ctx.fillStyle = '#cbd5e1';
   ctx.font = '600 21px "Segoe UI", system-ui, sans-serif';
+<<<<<<< HEAD
   ctx.fillText('Open your card on mobile — no login,', textX, qrBlockY + 164);
+=======
+  ctx.fillText('Open your card on mobile - no login,', textX, qrBlockY + 164);
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
   ctx.fillText('no app install. Offline? Screenshot', textX, qrBlockY + 194);
   ctx.fillText('this card to share your run.', textX, qrBlockY + 224);
 
@@ -358,7 +366,11 @@ export async function shareOrDownloadScoutCard(data) {
         const file = new File([blob], filename, { type: 'image/png' });
         if (!navigator.canShare || navigator.canShare({ files: [file] })) {
           await navigator.share({
+<<<<<<< HEAD
             title: 'Flickline Booth Card — ' + tag,
+=======
+            title: 'Flickline Booth Card - ' + tag,
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
             text: `Scored ${Number(data.score || 0).toLocaleString()} pts (${(data.tierInfo && data.tierInfo.name) || data.tier || 'SPARK'}) in Flickline!`,
             files: [file],
           });

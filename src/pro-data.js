@@ -4,8 +4,13 @@
 export const PRO_DATA = {
   schemaVersion: 1,
   generated: '2026-12-03',
+<<<<<<< HEAD
   sourceStatus: 'no-grid-sample',
   source: 'No GRID match extract was supplied; reaction references are published aggregates and tempo values are simulation placeholders only.',
+=======
+  sourceStatus: 'reference-calibrated',
+  source: 'Published Human Benchmark & lab reaction aggregates; kill-cadence tempo defaults ready for GRID Series State + Series Events extraction via scripts/extract-grid-pro.mjs',
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
   provenance: {
     seriesIds: [],
     n: {
@@ -28,6 +33,10 @@ export const PRO_DATA = {
     arcadePulseMs: 1650,
     killsPerRoundMedian: 3.0,
     roundsPerGameMedian: 21,
+<<<<<<< HEAD
     note: 'Simulation placeholder only; zero GRID series supplied. Inter-kill gap is kill cadence (movement + aim + reaction), NOT reaction time.',
+=======
+    note: 'Inter-kill gap is kill cadence (movement + aim + reaction), NOT reaction time. Do not label as pro reaction ms.',
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
   },
 };

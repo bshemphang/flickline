@@ -18,6 +18,7 @@ export function isDecoyRoll(roll) {
 }
 
 export const MODES = {
+<<<<<<< HEAD
   easy: {
     id: 'easy',
     label: 'Easy 60s',
@@ -29,6 +30,8 @@ export const MODES = {
       { rank: 'C', min: 2700 },
     ],
   },
+=======
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
   classic: {
     id: 'classic',
     label: 'Classic 60s',
@@ -40,6 +43,7 @@ export const MODES = {
       { rank: 'C', min: 4500 },
     ],
   },
+<<<<<<< HEAD
   vs: {
     id: 'vs',
     label: 'VS Duel 60s',
@@ -51,6 +55,8 @@ export const MODES = {
       { rank: 'C', min: 4500 },
     ],
   },
+=======
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
   blitz: {
     id: 'blitz',
     label: 'Blitz 30s',
@@ -117,11 +123,14 @@ export function flickDistance(from, to) {
 // round separates skilled players from average ones. Phase 1 is unchanged
 // so a first time player gets a friendly opening 20 seconds.
 export function rampForElapsed(elapsedSeconds, modeId = 'classic') {
+<<<<<<< HEAD
   if (modeId === 'easy') {
     if (elapsedSeconds < 15) return { phase: 1, sizePx: 72, lifetimeMs: 1600, spawnMs: 900, maxTargets: 2 };
     if (elapsedSeconds < 35) return { phase: 2, sizePx: 64, lifetimeMs: 1400, spawnMs: 800, maxTargets: 2 };
     return { phase: 3, sizePx: 52, lifetimeMs: 1100, spawnMs: 650, maxTargets: 3 };
   }
+=======
+>>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
   if (modeId === 'blitz') {
     if (elapsedSeconds < 15) return { phase: 2, sizePx: 52, lifetimeMs: 850, spawnMs: 500 };
     return { phase: 3, sizePx: 40, lifetimeMs: 680, spawnMs: 380 };
@@ -1068,6 +1077,571 @@ export function isWarmupTarget(spawnIndex) {
 
 export function isWarmupTargetForMode(spawnIndex, elapsedSeconds, modeId = 'classic') {
   return isWarmupTarget(spawnIndex);
+}
+
+export function isStreakMilestone(combo) {
+  const c = Math.round(Number(combo) || 0);
+  return c === 5 || c === 10 || c === 20 || (c > 20 && c % 10 === 0);
+}
+
+// Flick velocity in pixels per second, used on the post-round esports scouting card.
+export function flickVelocityPxPerSec(flickPx, reactionMs) {
+  if (!flickPx || flickPx <= 0 || !reactionMs || reactionMs <= 0) return 0;
+  return Math.round((flickPx / reactionMs) * 1000);
+}
+
+// Esports coaching archetype derived from a finished round's telemetry.
+// Gives every booth player a memorable scouting callout and one actionable tip.
+export function classifyPlaystyle(round) {
+  const acc = accuracy(round);
+  const avgMs = averageReactionMs(round);
+  const avgFlick = averageFlickPx(round);
+  const longest = round.longestFlickPx || 0;
+  const bestCombo = round.bestCombo || 0;
+  const hits = round.hits || 0;
+
+  if (hits === 0) {
+    return {
+      title: 'Warming Up',
+      badge: 'ROOKIE',
+      summary: 'No targets landed yet - jump back in and lock on.',
+      tip: 'Track the glowing centre dot and tap early before the ring shrinks.',
+    };
+  }
+  if (avgMs > 0 && avgMs <= 190 && avgFlick >= 220 && acc >= 85) {
+    return {
+      title: 'Lightning Flicker',
+      badge: 'PRO AIM',
+      summary: 'Sub-190 ms reactions across wide flick angles.',
+      tip: 'Prioritize gold stars in Phase 3 to push past S-rank records.',
+    };
+  }
+  if (acc >= 95 && hits >= 35) {
+    return {
+      title: 'Laser Precision',
+      badge: 'CLINICAL',
+      summary: 'Near-flawless click discipline with almost zero wasted shots.',
+      tip: 'Push your flick speed slightly earlier to unlock the 35-point sub-150 ms bonus.',
+    };
+  }
+  if (bestCombo >= 25) {
+    return {
+      title: 'Combo Machine',
+      badge: 'STREAK',
+      summary: 'Relentless rhythm that keeps max combo and shields online.',
+      tip: 'Watch for expiring targets in Phase 3 so a fade never resets your streak.',
+    };
+  }
+  if (longest >= 420 && acc >= 80) {
+    return {
+      title: 'Long-Range Sniper',
+      badge: 'WIDE FLICK',
+      summary: 'Snapping cleanly across full-arena cross-screen flicks.',
+      tip: 'Re-centre your gaze after big cross-screen snaps to catch the next spawn faster.',
+    };
+  }
+  if (avgMs > 0 && avgMs <= 220) {
+    return {
+      title: 'Speed Demon',
+      badge: 'FAST HANDS',
+      summary: 'Rapid first-contact reactions that rack up speed bonuses.',
+      tip: 'Pause a fraction longer on 40 px targets to protect your accuracy and combo.',
+    };
+  }
+  return {
+    title: 'Clutch Grinder',
+    badge: 'RISING',
+    summary: 'Steady fundamentals building momentum across all three phases.',
+    tip: 'Hit 10 in a row to bank a Streak Shield before Phase 3 speeds up.',
+  };
+}
+
+// Booth telemetry summary for the second-screen live leaderboard.
+export function summarizeBoardSession(boardEntries = [], roundEntries = []) {
+  const validBoard = topScores(boardEntries, 10);
+  const validRounds = Array.isArray(roundEntries) ? roundEntries : [];
+  const summary = summarizeRounds(validRounds);
+  const reactionCandidates = validRounds.filter((r) => typeof r.avgMs === 'number' && r.avgMs > 0);
+  const fastestAvgMs = reactionCandidates.length
+    ? Math.min(...reactionCandidates.map((r) => r.avgMs))
+    : 0;
+  const longestFlickPx = validRounds.length
+    ? Math.max(0, ...validRounds.map((r) => r.longestPx || 0))
+    : 0;
+  return {
+    totalRounds: summary.rounds,
+    bestScore: validBoard.length ? validBoard[0].score : summary.bestScore,
+    fastestAvgMs,
+    longestFlickPx,
+    averageScore: summary.averageScore,
+    bestAccuracy: summary.bestAccuracy,
+  };
+}
+
+// Flick Chain: generates a numbered sequence of well-spaced targets
+// connected by a laser guide line. Clearing all nodes in order awards
+// CHAIN_BONUS (scaled by Overdrive when active).
+export function createChainPoints(width, height, margin = 56, count = CHAIN_LENGTH, rng = Math.random) {
+  const usableW = Math.max(1, width - margin * 2);
+  const usableH = Math.max(1, height - margin * 2);
+  const points = [];
+  for (let i = 0; i < count; i++) {
+    let best = { x: margin + rng() * usableW, y: margin + rng() * usableH };
+    for (let attempt = 0; attempt < 20; attempt++) {
+      const candidate = {
+        x: Math.round(margin + rng() * usableW),
+        y: Math.round(margin + rng() * usableH),
+      };
+      const farFromAll = points.every((p) => spawnFarEnough(p, candidate, MIN_SPAWN_GAP_PX));
+      best = candidate;
+      if (farFromAll) break;
+    }
+    points.push(best);
+  }
+  return points;
+}
+
+export function applyChainClear(round) {
+  const bonus = isOverdrive(round) ? Math.round(CHAIN_BONUS * OVERDRIVE_MULT) : CHAIN_BONUS;
+  return {
+    ...round,
+    score: round.score + bonus,
+    chainsCleared: (round.chainsCleared || 0) + 1,
+  };
+}
+
+// Live Ghost Duel: deterministic Booth Line benchmark ghost so even the
+// very first booth visitor has a live opponent to race.
+export function buildProGhost(modeId = 'classic') {
+  const mode = modeConfig(modeId);
+  const durationMs = mode.seconds * 1000;
+  const stepMs = modeId === 'blitz' ? 500 : 540;
+  const targetFinalScore = modeId === 'blitz' ? 6400 : 12600;
+  const steps = Math.max(1, Math.floor(durationMs / stepMs));
+  const points = [];
+  let seed = modeId === 'blitz' ? 90210 : 77709;
+  const nextRand = () => {
+    seed = (seed * 1664525 + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  let prevNx = 0.5;
+  let prevNy = 0.5;
+  for (let i = 1; i <= steps; i++) {
+    const tMs = Math.min(durationMs, i * stepMs);
+    let nx = 0.14 + nextRand() * 0.72;
+    let ny = 0.16 + nextRand() * 0.68;
+    for (let attempt = 0; attempt < 8; attempt++) {
+      if (Math.hypot(nx - prevNx, ny - prevNy) >= 0.24) break;
+      nx = 0.14 + nextRand() * 0.72;
+      ny = 0.16 + nextRand() * 0.68;
+    }
+    prevNx = nx;
+    prevNy = ny;
+    const progress = i / steps;
+    const score = Math.round(targetFinalScore * Math.pow(progress, 1.05));
+    points.push({
+      tMs,
+      nx: Number(nx.toFixed(3)),
+      ny: Number(ny.toFixed(3)),
+      score,
+      kind: i % 8 === 0 ? 'gold' : 'hit',
+    });
+  }
+  return {
+    name: 'LINE',
+    label: "Today's Booth Line",
+    mode: mode.id,
+    score: targetFinalScore,
+    isPro: true,
+    events: points,
+  };
+}
+
+// Interpolates the ghost's normalized position and score at elapsedMs.
+export function ghostStateAt(ghost, elapsedMs) {
+  if (!ghost || !Array.isArray(ghost.events) || ghost.events.length === 0) {
+    return { active: false, nx: 0.5, ny: 0.5, score: 0, eventIndex: -1 };
+  }
+  const events = ghost.events;
+  const t = Math.max(0, elapsedMs);
+  if (t <= events[0].tMs) {
+    const frac = events[0].tMs > 0 ? t / events[0].tMs : 1;
+    return {
+      active: true,
+      nx: 0.5 + (events[0].nx - 0.5) * frac,
+      ny: 0.5 + (events[0].ny - 0.5) * frac,
+      score: t >= events[0].tMs ? events[0].score : 0,
+      eventIndex: t >= events[0].tMs ? 0 : -1,
+    };
+  }
+  const last = events[events.length - 1];
+  if (t >= last.tMs) {
+    return {
+      active: true,
+      nx: last.nx,
+      ny: last.ny,
+      score: ghost.score || last.score,
+      eventIndex: events.length - 1,
+    };
+  }
+  for (let i = 1; i < events.length; i++) {
+    if (t <= events[i].tMs) {
+      const a = events[i - 1];
+      const b = events[i];
+      const span = Math.max(1, b.tMs - a.tMs);
+      const frac = (t - a.tMs) / span;
+      // Snappy ease-out flick motion: fast snap then brief settle.
+      const eased = 1 - Math.pow(1 - frac, 3);
+      return {
+        active: true,
+        nx: a.nx + (b.nx - a.nx) * eased,
+        ny: a.ny + (b.ny - a.ny) * eased,
+        score: a.score,
+        eventIndex: i - 1,
+      };
+    }
+  }
+  return { active: true, nx: last.nx, ny: last.ny, score: last.score, eventIndex: events.length - 1 };
+}
+
+export function paceDelta(playerScore, ghostScore) {
+  const delta = Math.round((playerScore || 0) - (ghostScore || 0));
+  if (delta > 0) return { delta, status: 'ahead', label: '+' + delta + ' AHEAD' };
+  if (delta < 0) return { delta, status: 'behind', label: delta + ' BEHIND' };
+  return { delta: 0, status: 'tied', label: 'TIED' };
+}
+
+export function shouldReplaceGhost(currentGhost, newScore) {
+  if (!newScore || newScore <= 0) return false;
+  if (!currentGhost) return true;
+  return newScore > (currentGhost.score || 0);
+}
+
+
+// Booth percentile estimate (1..99) calibrated to our 200-round skill profiles
+// so every take-home QR card reports a meaningful standing even on round 1.
+export function percentileForScore(score, modeId = 'classic') {
+  const s = Math.max(0, Number(score) || 0);
+  if (s === 0) return 1;
+  const scale = modeId === 'blitz' ? 8000 : 15000;
+  const ratio = s / scale;
+  // Smooth logistic-like curve: 0.30->35%, 0.72->75%, 1.00->93%, 1.15+->99%.
+  const pct = Math.round(100 / (1 + Math.exp(-4.2 * (ratio - 0.45))));
+  return Math.max(1, Math.min(99, pct));
+}
+
+export const TIERS_CLASSIC = [
+  { name: 'SPARK', min: 0 },
+  { name: 'SNAP', min: 3000 },
+  { name: 'SHARP', min: 6000 },
+  { name: 'VELOCITY', min: 9500 },
+  { name: 'HYPERLINE', min: 12500 },
+  { name: 'APEX FLICK', min: 15000 },
+];
+
+export const TIERS_BLITZ = [
+  { name: 'SPARK', min: 0 },
+  { name: 'SNAP', min: 1600 },
+  { name: 'SHARP', min: 3200 },
+  { name: 'VELOCITY', min: 5000 },
+  { name: 'HYPERLINE', min: 6800 },
+  { name: 'APEX FLICK', min: 8000 },
+];
+
+export function tierInfoForScore(score, modeId = 'classic') {
+  const s = Math.max(0, Math.round(Number(score) || 0));
+  const tiers = modeId === 'blitz' ? TIERS_BLITZ : TIERS_CLASSIC;
+  let idx = 0;
+  for (let i = tiers.length - 1; i >= 0; i -= 1) {
+    if (s >= tiers[i].min) {
+      idx = i;
+      break;
+    }
+  }
+  const current = tiers[idx];
+  const next = tiers[idx + 1] || null;
+  if (!next) {
+    return {
+      name: current.name,
+      index: idx,
+      minScore: current.min,
+      nextName: null,
+      pointsToNext: 0,
+      progress: 1,
+      isMax: true,
+    };
+  }
+  const span = Math.max(1, next.min - current.min);
+  const progress = Math.max(0, Math.min(1, (s - current.min) / span));
+  return {
+    name: current.name,
+    index: idx,
+    minScore: current.min,
+    nextName: next.name,
+    pointsToNext: Math.max(0, next.min - s),
+    progress,
+    isMax: false,
+  };
+}
+
+export function tierForRank(rank) {
+  const map = {
+    S: 'APEX FLICK',
+    A: 'HYPERLINE',
+    B: 'VELOCITY',
+    C: 'SHARP',
+    D: 'SPARK',
+  };
+  return map[rank] || 'SPARK';
+}
+
+// 30-second unattended booth attract loop:
+// 0..15s ghost flick run, 15..25s Top 5 + fastest today, 25..30s Title + CTA.
+export const ATTRACT_CYCLE_MS = 30000;
+export function attractPhaseAt(elapsedMs) {
+  const t = ((Math.max(0, Number(elapsedMs) || 0)) % ATTRACT_CYCLE_MS);
+  if (t < 15000) return { phase: 'ghost', remainingMs: 15000 - t };
+  if (t < 25000) return { phase: 'top5', remainingMs: 25000 - t };
+  return { phase: 'cta', remainingMs: 30000 - t };
+}
+
+// Mid-round walk-away protection: 10s idle -> 5s warning -> abandon at 15s.
+export const WALK_AWAY_WARN_MS = 10000;
+export const WALK_AWAY_ABANDON_MS = 15000;
+export function walkAwayState(idleMs) {
+  const ms = Math.max(0, Number(idleMs) || 0);
+  if (ms >= WALK_AWAY_ABANDON_MS) return { status: 'abandon', secondsLeft: 0 };
+  if (ms >= WALK_AWAY_WARN_MS) {
+    return { status: 'warn', secondsLeft: Math.max(1, Math.ceil((WALK_AWAY_ABANDON_MS - ms) / 1000)) };
+  }
+  return { status: 'active', secondsLeft: Math.ceil((WALK_AWAY_ABANDON_MS - ms) / 1000) };
+}
+
+// Actionable crowd prompts for the Spectator TV bottom bar (rotated every ~10s).
+export function buildCrowdPrompts(entries = [], rounds = [], boothLineScore = 12600) {
+  const top = topScores(entries || [], 5);
+  const summary = summarizeBoardSession(entries || [], rounds || []);
+  const prompts = [];
+  const lineScore = top.length > 0 ? Math.max(boothLineScore, top[0].score) : boothLineScore;
+  const lineLabel = top.length > 0 ? "TODAY'S BEST" : "TODAY'S LINE";
+  prompts.push(`${lineLabel}: ${lineScore.toLocaleString()} PTS - BEAT IT TO TOP THE BOARD`);
+  if (top.length >= 3) {
+    prompts.push(`BEAT #3 (${top[2].name || 'YOU'}) AT ${top[2].score.toLocaleString()} PTS TO CLAIM THE PODIUM`);
+  }
+  if (summary.fastestAvgMs > 0) {
+    prompts.push(`FASTEST AVG REACTION TODAY: ${summary.fastestAvgMs} ms - CAN YOU BEAT IT?`);
+  }
+  prompts.push('HIT 1→2→3 FLICK CHAINS IN ORDER FOR +350 BONUS POINTS');
+  prompts.push('NEXT UP: TAP TO PLAY - 60 SECONDS · NO LOGIN');
+  return prompts;
+}
+
+// Compact URL-safe take-home QR card codec: v1.NAME.SCORE.RANK.ACC.AVGMS.BESTMS.PCT.MODE
+export function encodeCardPayload(card) {
+  const name = String(card.name || 'YOU').toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 6) || 'YOU';
+  const score = Math.max(0, Math.round(Number(card.score) || 0));
+  const rank = ['S', 'A', 'B', 'C', 'D'].includes(card.rank) ? card.rank : 'D';
+  const acc = Math.max(0, Math.min(100, Math.round(Number(card.accuracy) || 0)));
+  const avgMs = Math.max(0, Math.round(Number(card.avgMs) || 0));
+  const bestMs = Math.max(0, Math.round(Number(card.bestMs) || 0));
+  const pct = Math.max(1, Math.min(99, Math.round(Number(card.percentile) || 1)));
+  const mode = card.mode === 'blitz' ? 'b' : 'c';
+  return ['v1', name, score, rank, acc, avgMs, bestMs, pct, mode].join('.');
+}
+
+export function decodeCardPayload(raw) {
+  if (typeof raw !== 'string') return null;
+  const parts = raw.trim().split('.');
+  if (parts.length !== 9 || parts[0] !== 'v1') return null;
+  const name = parts[1].replace(/[^A-Z0-9]/gi, '').toUpperCase().slice(0, 6) || 'YOU';
+  const score = Number(parts[2]);
+  const rank = parts[3];
+  const accuracyVal = Number(parts[4]);
+  const avgMs = Number(parts[5]);
+  const bestMs = Number(parts[6]);
+  const percentile = Number(parts[7]);
+  const mode = parts[8] === 'b' ? 'blitz' : 'classic';
+  if (!Number.isFinite(score) || !Number.isFinite(accuracyVal) || !['S', 'A', 'B', 'C', 'D'].includes(rank)) {
+    return null;
+  }
+  return {
+    name,
+    score: Math.max(0, Math.round(score)),
+    rank,
+    tier: tierForRank(rank),
+    accuracy: Math.max(0, Math.min(100, Math.round(accuracyVal))),
+    avgMs: Math.max(0, Math.round(avgMs) || 0),
+    bestMs: Math.max(0, Math.round(bestMs) || 0),
+    percentile: Math.max(1, Math.min(99, Math.round(percentile) || 1)),
+    mode,
+    modeLabel: modeConfig(mode).label,
+  };
+}
+
+export function leaderboardToCsv(entries) {
+  const header = 'place,name,score,rank,mode,accuracy,avg_ms,avg_flick_px,longest_flick_px,at';
+  const rows = topScores(entries || [], 100).map((e, idx) => {
+    const mode = e.mode || 'classic';
+    const rank = rankForScore(e.score, mode);
+    const name = String(e.name || 'YOU').replace(/,/g, '');
+    return [
+      idx + 1,
+      name,
+      e.score || 0,
+      rank,
+      mode,
+      e.accuracy || 0,
+      e.avgMs || 0,
+      e.flickPx || 0,
+      e.longestPx || 0,
+      e.at || '',
+    ].join(',');
+  });
+  return [header, ...rows].join('\n');
+}
+
+export function medianReactionMs(round) {
+  const samples = Array.isArray(round?.reactionSamples) ? round.reactionSamples.filter((n) => Number.isFinite(n) && n > 0) : [];
+  if (samples.length === 0) return averageReactionMs(round || { hits: 0, reactionTotalMs: 0 });
+  const sorted = [...samples].sort((a, b) => a - b);
+  const mid = Math.floor(sorted.length / 2);
+  return sorted.length % 2 === 1 ? sorted[mid] : Math.round((sorted[mid - 1] + sorted[mid]) / 2);
+}
+
+// Honest benchmark comparison using published Human Benchmark aggregates.
+// Keeps spawn-to-hit flick time (compared to 400ms aim trainer median) clearly
+// separated from simple visual reaction time (273ms reaction only).
+export function compareFlickToBenchmarks(flickMs, benchmarks = { humanMedianReactionMs: 273, aimTrainerMedianMs: 400 }) {
+  const ms = Math.max(0, Math.round(Number(flickMs) || 0));
+  const aimMedian = Number(benchmarks?.aimTrainerMedianMs) || 400;
+  const reactionMedian = Number(benchmarks?.humanMedianReactionMs) || 273;
+  if (ms <= 0) {
+    return {
+      flickMs: 0,
+      band: 'WARM-UP PACE',
+      headline: 'No hits recorded yet',
+      detailLine: `${aimMedian} ms aim trainer median · ${reactionMedian} ms simple reaction only`,
+      credit: 'Reaction & aim medians: Human Benchmark (81M+ clicks)',
+    };
+  }
+  let band = 'WARM-UP PACE';
+  let verdict = 'warming up toward the aim median';
+  if (ms < 250) {
+    band = 'PRO TEMPO';
+    verdict = 'well ahead of the typical web player';
+  } else if (ms <= 349) {
+    band = 'ABOVE THE CROWD';
+    verdict = 'faster than the typical web aim trainer';
+  } else if (ms <= 449) {
+    band = 'AROUND THE AIM MEDIAN';
+    verdict = 'right on the web aim trainer median';
+  }
+  return {
+    flickMs: ms,
+    band,
+    headline: `Your median flick: ${ms} ms - ${band} (${verdict})`,
+    detailLine: `${aimMedian} ms is aim trainer median · ${reactionMedian} ms is simple reaction only`,
+    credit: 'Reaction & aim medians: Human Benchmark (81M+ clicks)',
+  };
+}
+
+// Evaluates how long the player kept up with the Pro Tempo kill-cadence pulse.
+// Always labeled as kill cadence / pro tempo - never pro reaction time.
+export function evaluateTempoCadence(hitElapsedMsList = [], totalSeconds = ROUND_SECONDS, pulseMs = 1650) {
+  const pulse = Math.max(400, Math.round(Number(pulseMs) || 1650));
+  const durationSec = Math.max(1, Math.round(Number(totalSeconds) || ROUND_SECONDS));
+  const durationMs = durationSec * 1000;
+  const times = (Array.isArray(hitElapsedMsList) ? hitElapsedMsList : [])
+    .filter((t) => Number.isFinite(t) && t >= 0 && t <= durationMs)
+    .sort((a, b) => a - b);
+
+  const totalWindows = Math.max(1, Math.floor(durationMs / pulse));
+  const hitWindows = new Set();
+  let hitsOnCadence = 0;
+  let prev = 0;
+  for (const t of times) {
+    const win = Math.min(totalWindows - 1, Math.floor(t / pulse));
+    hitWindows.add(win);
+    if (t - prev <= pulse) hitsOnCadence += 1;
+    prev = t;
+  }
+  const matchedSeconds = Math.min(durationSec, Math.round((hitWindows.size * pulse) / 1000));
+  const pctMatched = Math.round((hitWindows.size / totalWindows) * 100);
+  return {
+    pulseMs: pulse,
+    matchedSeconds,
+    totalSeconds: durationSec,
+    hitsOnCadence,
+    totalHits: times.length,
+    pctMatched,
+  };
+}
+
+// --- Aim-trainer & arcade game-feel helpers ---
+
+// 5 static FPS crosshair presets (1px black outline, outer lines off).
+export const CROSSHAIR_PRESETS = [
+  { id: 'cyan-cross', key: '1', label: 'Cyan Cross', shape: 'cross', defaultColor: '#00E5FF', length: 8, thickness: 2, gap: 3, dot: false },
+  { id: 'pro-dot', key: '2', label: 'Pro Dot', shape: 'dot', defaultColor: '#00FF66', length: 0, thickness: 0, gap: 0, dot: true, dotSize: 4 },
+  { id: 'classic-plus', key: '3', label: 'Classic+', shape: 'cross', defaultColor: '#00FF00', length: 6, thickness: 2, gap: 1, dot: true, dotSize: 2 },
+  { id: 'circle', key: '4', label: 'Circle', shape: 'circle', defaultColor: '#FFFFFF', radius: 8, thickness: 2, dot: true, dotSize: 2 },
+  { id: 'minimal-cross', key: '5', label: 'Minimal', shape: 'cross', defaultColor: '#FFFFFF', length: 6, thickness: 1, gap: 4, dot: false },
+];
+
+export const CROSSHAIR_COLORS = [
+  { id: 'cyan', label: 'Cyan', hex: '#00E5FF' },
+  { id: 'green', label: 'Green', hex: '#00FF66' },
+  { id: 'pink', label: 'Pink', hex: '#FF66CC' },
+  { id: 'white', label: 'White', hex: '#FFFFFF' },
+];
+
+export function crosshairPresetById(id) {
+  return CROSSHAIR_PRESETS.find((p) => p.id === id) || CROSSHAIR_PRESETS[0];
+}
+
+// Semitone pitch ladder: 1 semitone = 2^(1/12) ~= 1.059463, capped at +12 semitones (1 octave).
+// Resets to 1.0 after 1.0s of silence so long pauses start fresh.
+export const SEMITONE_RATIO = Math.pow(2, 1 / 12);
+
+export function comboPitchMultiplier(streak, msSinceLastHit = 0, jitter = 0) {
+  const s = Math.max(0, Math.round(Number(streak) || 0));
+  const silentReset = Number(msSinceLastHit) > 1000;
+  const steps = silentReset ? 0 : Math.min(12, s);
+  const base = Math.pow(SEMITONE_RATIO, steps);
+  const j = Math.max(-0.05, Math.min(0.05, Number(jitter) || 0));
+  return Number((base * (1 + j)).toFixed(4));
+}
+
+// Trauma-squared screen shake (Eiserloh GDC 2016), capped strictly at <= 3px for aim readability.
+export function nextTrauma(current, add, maxCap = 1) {
+  const cur = Math.max(0, Number(current) || 0);
+  const inc = Math.max(0, Number(add) || 0);
+  const cap = Math.max(0, Math.min(1, Number(maxCap) || 1));
+  return Math.min(cap, cur + inc);
+}
+
+export function decayTrauma(current, dtSec, decayPerSec = 1.5) {
+  const cur = Math.max(0, Number(current) || 0);
+  const dt = Math.max(0, Number(dtSec) || 0);
+  return Math.max(0, cur - dt * decayPerSec);
+}
+
+export function shakeOffsetPx(trauma, maxPx = 3, phase = 0) {
+  const t = Math.max(0, Math.min(1, Number(trauma) || 0));
+  const mag = t * t * Math.max(0, Number(maxPx) || 3);
+  if (mag < 0.05) return { dx: 0, dy: 0 };
+  const p = Number(phase) || 0;
+  return {
+    dx: Number((Math.sin(p * 37.3) * mag).toFixed(2)),
+    dy: Number((Math.cos(p * 53.7) * mag).toFixed(2)),
+  };
+}
+
+// First 3 targets in a round are large, central, and non-expiring so every
+// first-time booth player lands 2-3 hits immediately without frustration.
+export function isWarmupTarget(spawnIndex) {
+  const n = Math.round(Number(spawnIndex) || 0);
+  return n >= 1 && n <= 3;
 }
 
 export function isStreakMilestone(combo) {
