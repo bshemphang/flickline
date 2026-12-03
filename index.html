@@ -12,27 +12,9 @@
 <main class="shell">
   <header class="top">
     <div>
-<<<<<<< HEAD
       <p class="eyebrow">60-second arcade flick challenge</p>
       <h1 id="brandTitle" title="Booth game">Flickline</h1>
       <p class="tag">Hit targets. Follow 1→2→3 chains. Skip ◆✕ decoys.</p>
-=======
-      <p class="eyebrow">Booth game - mouse or touch - 60 seconds</p>
-      <h1 id="brandTitle" title="Booth game">Flickline</h1>
-      <p class="tag">Hit fast. Flick far. Dodge ✕ decoys.</p>
-    </div>
-    <div class="stats" aria-live="polite">
-      <div class="stat"><span>Score</span><strong id="score">0</strong></div>
-      <div class="stat"><span>Time</span><strong id="time">60</strong></div>
-      <div class="stat"><span>Combo</span><strong id="combo">0</strong></div>
-      <div class="stat"><span>Accuracy</span><strong id="accuracy">100%</strong></div>
-      <div class="stat"><span>Avg flick</span><strong id="flick">0px</strong></div>
-      <div class="stat"><span>Shield</span><strong id="shield">0</strong></div>
-      <div class="stat"><span>Phase</span><strong id="phase">1 of 3</strong></div>
-      <div class="stat"><span>Sound</span><button id="soundBtn" type="button" class="quiet">Sound: on</button></div>
-      <div class="stat"><span>Vision</span><button id="cbBtn" type="button" class="quiet" aria-pressed="false">CB Safe: off</button></div>
-      <div class="stat"><span>Reticle</span><button id="crosshairBtn" type="button" class="quiet" title="Press keys 1-5 to switch crosshair">1: Cyan Cross</button></div>
->>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
     </div>
     <button id="historyBtn" type="button" class="quiet history-trigger">Local results</button>
   </header>
@@ -40,7 +22,6 @@
   <section id="arena" class="arena" aria-label="Game arena">
     <canvas id="stage3dCanvas" class="stage3d-canvas" aria-hidden="true"></canvas>
     <div id="timerBar" class="timer-bar" aria-hidden="true"><div id="timerFill" class="timer-fill"></div></div>
-<<<<<<< HEAD
     <div id="gameHud" class="game-hud" aria-live="polite">
       <div class="hud-stat"><span>Time</span><strong id="time">60</strong><small id="phase">Phase 1</small></div>
       <div class="hud-stat score-hud"><span>You</span><strong id="score">0</strong></div>
@@ -95,7 +76,7 @@
           <span class="demo-target decoy">✕</span><span class="demo-label">Skip −150</span>
         </div>
         <div class="start-actions">
-          <button id="startBtn" type="button" class="cta-primary">TAP TO PLAY — 60 SECONDS</button>
+          <button id="startBtn" type="button" class="cta-primary">TAP TO PLAY - 60 SECONDS</button>
           <details id="customizePanel" class="customize-panel">
             <summary aria-label="Customize reticle and accessibility">⚙ Customize</summary>
             <div class="customize-content">
@@ -118,40 +99,8 @@
             </div>
           </details>
         </div>
-        <p id="attractLine" class="attract-line hidden">ATTRACT MODE · TAP ANYWHERE TO PLAY — 60 SECONDS</p>
+        <p id="attractLine" class="attract-line hidden">ATTRACT MODE · TAP ANYWHERE TO PLAY - 60 SECONDS</p>
       </div>
-=======
-    <div id="ghostPace" class="arena-pill ghost-pace hidden" aria-live="polite"></div>
-    <div id="overdriveBadge" class="arena-pill overdrive-badge hidden" aria-live="polite">OVERDRIVE 1.25×</div>
-    <div id="ghostReticle" class="ghost-reticle hidden" aria-hidden="true"><span id="ghostTag">LINE</span></div>
-    <div id="crosshair" class="crosshair hidden" aria-hidden="true"></div>
-    <div id="hitmarker" class="hitmarker hidden" aria-hidden="true"></div>
-    <canvas id="fxCanvas" class="fx-canvas" aria-hidden="true"></canvas>
-    <div id="startScreen" class="screen">
-      <h2 id="startHeading">CLICK THE TARGETS. FAST. 60 SECONDS.</h2>
-      <p class="howto">100 pts per hit (+combo &amp; speed ms), ★250 gold, 1→2→3 Flick Chains +350, ✕ Decoys −150. Beat today's line · No login. One tap.</p>
-      <div class="start-controls">
-        <div id="modeSwitch" class="mode-switch" role="group" aria-label="Game mode">
-          <button type="button" class="mode-btn active" data-mode="classic" aria-pressed="true">Classic 60s</button>
-          <button type="button" class="mode-btn" data-mode="blitz" aria-pressed="false">Blitz 30s</button>
-        </div>
-        <button id="ghostToggleBtn" type="button" class="ghost-toggle active" aria-pressed="true">Ghost Duel: vs Today's Line</button>
-      </div>
-      <div id="crosshairBar" class="crosshair-bar" role="group" aria-label="Crosshair presets (keys 1 to 5)">
-        <span class="crosshair-bar-label">Crosshair (1-5):</span>
-        <div id="crosshairPresetBtns" class="crosshair-presets"></div>
-        <div id="crosshairColorBtns" class="crosshair-colors" aria-label="Crosshair colour"></div>
-      </div>
-      <button id="startBtn" type="button" class="cta-primary">TAP TO PLAY - 60 SECONDS</button>
-      <p id="attractLine" class="attract-line hidden">ATTRACT MODE · TAP ANYWHERE TO PLAY - 60 SECONDS</p>
-      <div class="demo-row" aria-label="What the targets look like">
-        <span class="demo-target"></span><span class="demo-label">100 pts</span>
-        <span class="demo-target gold"></span><span class="demo-label">Gold ★ 250</span>
-        <span class="demo-target chain">1</span><span class="demo-label">Chain +350</span>
-        <span class="demo-target decoy">✕</span><span class="demo-label">Decoy −150</span>
-      </div>
-      <p class="hint">Tap Start or press Space. Every 10-hit streak banks a Shield; 15+ triggers Overdrive.</p>
->>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
     </div>
     <div id="attractHud" class="attract-hud hidden" aria-hidden="true">
       <span class="attract-pill">LIVE DEMO</span>
@@ -161,37 +110,20 @@
     <div id="attractOverlay" class="attract-overlay hidden" aria-hidden="true">
       <div id="attractTop5Card" class="attract-card hidden">
         <p class="eyebrow">TODAY'S BOOTH TOP 5</p>
-<<<<<<< HEAD
-        <h2 id="attractFastestLine">FASTEST REACTION TODAY: —</h2>
+        <h2 id="attractFastestLine">FASTEST REACTION TODAY: -</h2>
         <ol id="attractTop5List" class="attract-top5"></ol>
-        <p id="attractTop5Cta" class="attract-cta-bar">TAP ANYWHERE TO PLAY — 60 SECONDS</p>
+        <p id="attractTop5Cta" class="attract-cta-bar">TAP ANYWHERE TO PLAY - 60 SECONDS</p>
       </div>
       <div id="attractCtaCard" class="attract-card attract-cta-card hidden">
         <p id="attractCtaEyebrow" class="eyebrow">FLICKLINE · 60-SECOND BOOTH CHALLENGE</p>
         <h2 class="attract-big-title">FLICKLINE</h2>
         <p id="attractCtaSub" class="attract-big-sub">CLICK THE TARGETS. FAST. 60 SECONDS.</p>
-        <div id="attractCtaButton" class="attract-big-btn">TAP TO PLAY — 60 SECONDS</div>
+        <div id="attractCtaButton" class="attract-big-btn">TAP TO PLAY - 60 SECONDS</div>
         <p class="attract-small-sub">Beat the pace ghost · No login · One tap.</p>
       </div>
     </div>
     <div id="walkAwayBanner" class="walkaway-banner hidden" role="alert" aria-live="assertive">
-      <strong>STILL THERE?</strong> <span id="walkAwayText">Abandoning round in 5s — tap anywhere to keep playing.</span>
-=======
-        <h2 id="attractFastestLine">FASTEST REACTION TODAY: -</h2>
-        <ol id="attractTop5List" class="attract-top5"></ol>
-        <p class="attract-cta-bar">TAP ANYWHERE TO PLAY - 60 SECONDS</p>
-      </div>
-      <div id="attractCtaCard" class="attract-card attract-cta-card hidden">
-        <p class="eyebrow">FLICKLINE · 60-SECOND BOOTH CHALLENGE</p>
-        <h2 class="attract-big-title">FLICKLINE</h2>
-        <p class="attract-big-sub">CLICK THE TARGETS. FAST. 60 SECONDS.</p>
-        <div class="attract-big-btn">TAP TO PLAY - 60 SECONDS</div>
-        <p class="attract-small-sub">Beat today's line · No login. One tap.</p>
-      </div>
-    </div>
-    <div id="walkAwayBanner" class="walkaway-banner hidden" role="alert" aria-live="assertive">
       <strong>STILL THERE?</strong> <span id="walkAwayText">Abandoning round in 5s - tap anywhere to keep playing.</span>
->>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
     </div>
     <div id="endScreen" class="screen hidden">
       <div class="end-header">
@@ -204,13 +136,8 @@
       <p id="endDetail">0 hits - 0 percent accuracy - 0 ms average reaction</p>
       <p id="endFlick">Average flick 0px - Longest flick 0px - Shields used 0</p>
       <div id="benchmarkBox" class="benchmark-box">
-<<<<<<< HEAD
-        <p id="benchHeadline" class="bench-headline">Your median flick: —</p>
-        <p id="benchTempoLine" class="bench-tempo">Synthetic pace pulse: —</p>
-=======
         <p id="benchHeadline" class="bench-headline">Your median flick: -</p>
-        <p id="benchTempoLine" class="bench-tempo">Pro tempo cadence: -</p>
->>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
+        <p id="benchTempoLine" class="bench-tempo">Synthetic pace pulse: -</p>
         <p id="benchDetail" class="bench-detail">400 ms is aim trainer median · 273 ms is simple reaction only · Human Benchmark (81M+ clicks)</p>
       </div>
       <p id="ghostVerdict" class="ghost-verdict hidden"></p>
@@ -233,11 +160,7 @@
           <div class="qr-meta">
             <strong id="qrTier">SPARK</strong>
             <span id="qrPct">Faster than 50%</span>
-<<<<<<< HEAD
             <span id="qrCaption" class="qr-caption">Scan for share card</span>
-=======
-            <span class="qr-caption">Scan or screenshot card</span>
->>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
           </div>
         </div>
       </div>
@@ -246,11 +169,7 @@
         <p id="initialsPicked" class="initials-picked">_ _ _</p>
         <div id="initialsGrid" class="initials-grid"></div>
         <p id="initialsSaved" class="hint"></p>
-<<<<<<< HEAD
-        <p class="privacy-note">Your tag stays on this booth — nothing is uploaded unless you scan the QR.</p>
-=======
         <p class="privacy-note">Your tag stays on this booth - nothing is uploaded unless you scan the QR.</p>
->>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
       </div>
       <div class="end-actions">
         <button id="againBtn" type="button">TAP TO PLAY AGAIN</button>
@@ -259,11 +178,7 @@
         <button id="replayMapBtn" type="button" class="quiet action-pill">Replay Shot Map</button>
       </div>
       <div id="resetWrap" class="reset-wrap">
-<<<<<<< HEAD
-        <p id="resetHint" class="hint">Walk-away reset in 12s — tap Play again or enter initials.</p>
-=======
         <p id="resetHint" class="hint">Walk-away reset in 12s - tap Play again or enter initials.</p>
->>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
         <div class="reset-bar"><div id="resetBarFill" class="reset-bar-fill"></div></div>
       </div>
     </div>
@@ -271,7 +186,6 @@
     <div id="targetLayer"></div>
   </section>
 
-<<<<<<< HEAD
 </main>
 
 <div id="historyModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="historyTitle">
@@ -298,44 +212,13 @@
   </div>
 </div>
 
-=======
-  <section class="board">
-    <div>
-      <h2>Local leaderboard</h2>
-      <p>Top 10 on this machine. No account, no network, no sign in.</p>
-    </div>
-    <ol id="boardList"></ol>
-    <button id="clearBtn" type="button" class="quiet">Clear board</button>
-  </section>
-
-  <section class="board">
-    <div>
-      <h2>Last 20 rounds</h2>
-      <p id="roundSummary">No rounds played yet on this machine.</p>
-    </div>
-    <ol id="roundLog"></ol>
-    <button id="csvBtn" type="button" class="quiet">Download last 20 rounds (CSV)</button>
-  </section>
-
-  <footer>
-    <p><a href="board.html" target="_blank" rel="noopener">Second screen leaderboard</a> - open it on another monitor at the booth. Add ?booth=1 to this page for booth mode. Operator panel: Ctrl+Shift+O.</p>
-    <p class="legal-disclaimer">Flickline is an independent hackathon entry for the Cloud9 x JetBrains Hackathon 2026. It is not an official Cloud9 product and is not endorsed by Cloud9.</p>
-    <p class="legal-disclaimer">Flickline isn't endorsed by Riot Games and doesn't reflect the views or opinions of Riot Games or anyone officially involved in producing or managing Riot Games properties. Riot Games, and all associated properties are trademarks or registered trademarks of Riot Games, Inc.</p>
-  </footer>
-</main>
-
->>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
 <div id="sharedCardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="sharedCardTitle">
   <div class="modal-card shared-card">
     <p class="eyebrow">Flickline Take-Home Achievement Card</p>
     <div class="shared-head">
       <span id="sharedRankBadge" class="rank-badge rank-S">S</span>
       <div>
-<<<<<<< HEAD
-        <h2 id="sharedCardTitle">ACE — 15,420 PTS</h2>
-=======
         <h2 id="sharedCardTitle">ACE - 15,420 PTS</h2>
->>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
         <p id="sharedCardSub" class="shared-sub">Pro Tier · Top 3% · Classic 60s</p>
       </div>
     </div>

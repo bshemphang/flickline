@@ -41,7 +41,6 @@ const server = http.createServer((req, res) => {
   });
 });
 
-<<<<<<< HEAD
 server.on('error', (error) => {
   if (error.code === 'EADDRINUSE') {
     console.log('Flickline is already running at http://' + HOST + ':' + PORT + '/index.html');
@@ -51,8 +50,6 @@ server.on('error', (error) => {
   process.exitCode = 1;
 });
 
-=======
->>>>>>> 6274bb49841f150da77eae699062db4c4d5835b7
 server.listen(PORT, HOST, () => {
   console.log('Flickline running at http://' + HOST + ':' + PORT + '/index.html');
   console.log('Booth mode:          http://' + HOST + ':' + PORT + '/index.html?booth=1');
